@@ -81,7 +81,7 @@
       <button class="dot r" type="button" id="dot-close" title="Close" aria-label="Close (try me)"></button><button class="dot y" type="button" id="dot-minimize" title="Minimize" aria-label="Minimize" aria-pressed="false"></button><button class="dot g" type="button" id="dot-fullscreen" title="Fullscreen" aria-label="Toggle fullscreen" aria-pressed="false"></button>
       <span class="term-title">shivam@matrix — zsh</span>
       <span class="last-commit" title="Last update to this site">updated Aug 2026</span>
-      <button class="print-btn" type="button" onclick="window.print()">./print-resume.sh</button>
+      <button class="print-btn" type="button" onclick="window.printResume ? window.printResume() : window.print()">./print-resume.sh</button>
       <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
     </div>
     <div class="term-body">
@@ -230,10 +230,16 @@ nightly cron job that commits static JSON.
     <span class="k">"desc"</span>: <span class="s">"A research reader with <span class="metric">no backend and no build step</span>. A 7 PM launchd job pulls seven AI/science sources, has an LLM categorise and score every item, writes JSON + Markdown, and git-pushes. GitHub Pages serves the result; the browser filters client-side. <a class="proj-link" href="https://github.com/shivam1410/feed" target="_blank" rel="noreferrer">Source ↗</a> · <a class="proj-link" href="/projects/ai-feed.html">Read the write-up →</a>"</span>
   },
   {
-    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410" target="_blank" rel="noreferrer">gi-hub — shared on-device inference<span class="sr-only"> (opens in new tab)</span></a>"</span>,
-    <span class="k">"status"</span>: <span class="s">"in progress"</span>,
-    <span class="k">"stack"</span>: [<span class="s">"Android"</span>, <span class="s">"Kotlin"</span>, <span class="s">"AIDL"</span>, <span class="s">"JNI"</span>, <span class="s">"llama.cpp"</span>],
-    <span class="k">"desc"</span>: <span class="s">"One Android app that hosts a single LLM runtime and lends it to every other app on the phone over a bound AIDL service — one model on disk, one <span class="metric">~1.3 GB</span> RAM footprint, one KV cache, many consumers. The piece that makes Activity Hub's <span class="s">Ask Anything</span> affordable."</span>
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/gi-hub.html">gi-hub</a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"in progress · the shared runtime"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Kotlin"</span>, <span class="s">"AIDL"</span>, <span class="s">"JNI"</span>, <span class="s">"llama.cpp"</span>, <span class="s">"LiteRT-LM"</span>],
+    <span class="k">"desc"</span>: <span class="s">"One Android app that hosts a single LLM runtime and lends it to every other app on the phone over a bound AIDL service — one model on disk, one <span class="metric">~1.3 GB</span> RAM footprint, one KV cache, many consumers. Includes the <span class="metric">70s → 7s</span> performance journey and the four ways Android resists sharing a model between processes. <a class="proj-link" href="/projects/gi-hub.html">Read the write-up →</a>"</span>
+  },
+  {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/local-expenses.html">Local Expenses</a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"active · personal"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"React Native"</span>, <span class="s">"Expo"</span>, <span class="s">"SQLite"</span>, <span class="s">"Gemini Nano"</span>, <span class="s">"Nearby Connections"</span>],
+    <span class="k">"desc"</span>: <span class="s">"Expense tracking that stops asking you to type. Reads bank SMS and UPI notifications, then uses an on-device model to sort real transactions from the <span class="metric">4-in-5</span> that are marketing spam. Splits bills in <span class="md-bold">**exact integer paise**</span> so a rupee is never created or lost, and moves everything to a new phone over a QR-paired peer-to-peer channel. <a class="proj-link" href="/projects/local-expenses.html">Read the write-up →</a>"</span>
   },
   {
     <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410/books" target="_blank" rel="noreferrer">books<span class="sr-only"> (opens in new tab)</span></a>"</span>,
@@ -265,6 +271,14 @@ nightly cron job that commits static JSON.
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/activity-hub.html">Activity Hub — reconstructing a day from the signals a phone already leaks</a>
       <span class="c">On-device LLM, notification forensics, geofence debouncing, and why</span>
       <span class="c">every inferred activity is a draft until a human says otherwise.</span>
+
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/gi-hub.html">gi-hub — one language model, shared by every app on the phone</a>
+      <span class="c">A bound AIDL service, the 70s → 7s benchmark journey, and the</span>
+      <span class="c">build-flag archaeology that explains most of it.</span>
+
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/local-expenses.html">Local Expenses — expense tracking that stops asking you to type</a>
+      <span class="c">Two interchangeable on-device engines, integer-paise split math,</span>
+      <span class="c">and why a QR code is an authorisation mechanism.</span>
 
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/ai-feed.html">AI Feed — a static site with a nightly LLM pipeline behind it</a>
       <span class="c">Moving all the intelligence to build time, so the runtime is</span>
@@ -337,11 +351,6 @@ Ajay Kumar Garg Engineering College · 2016 – 2020
 
   </main>
 
-  <div class="site-stats">
-    <img src="https://komarev.com/ghpvc/?username=shivam1410&label=views&color=39ff14&style=flat"
-         alt="page view count" loading="lazy" height="20" width="110">
-  </div>
-
 </div>
 
 <button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
@@ -397,5 +406,11 @@ Ajay Kumar Garg Engineering College · 2016 – 2020
 
 <script src="/assets/search-index.js"></script>
 <script src="/assets/site.js"></script>
+<script src="/assets/print-resume.js"></script>
+
+<!-- GoatCounter: no cookies, no personal data, skips localhost. Dashboard at
+     https://shivam1410.goatcounter.com/ — see README for setup. -->
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -82,8 +82,15 @@
     },
     {
       "name": "gi-hub",
-      "description": "Android APK hosting a single on-device LLM runtime, shared with other apps over a bound AIDL service — one model on disk, one RAM footprint, one KV cache.",
-      "keywords": ["Android", "Kotlin", "AIDL", "JNI", "llama.cpp"]
+      "description": "Android APK hosting a single on-device LLM runtime, shared with other apps over a bound AIDL service — one model on disk, one RAM footprint, one KV cache. Includes a 70s to 7s inference optimisation journey.",
+      "url": "https://shivam1410.github.io/projects/gi-hub.html",
+      "keywords": ["Android", "Kotlin", "AIDL", "JNI", "llama.cpp", "LiteRT-LM"]
+    },
+    {
+      "name": "Local Expenses",
+      "description": "Offline-first expense tracker that reads bank SMS and UPI notifications, classifies real transactions against marketing spam with an on-device model, splits bills in exact integer paise, and syncs between phones over a QR-paired peer-to-peer channel.",
+      "url": "https://shivam1410.github.io/projects/local-expenses.html",
+      "keywords": ["React Native", "Expo", "SQLite", "Gemini Nano", "Nearby Connections"]
     },
     {
       "name": "books",

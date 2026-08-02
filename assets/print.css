@@ -1,106 +1,134 @@
-/* Print / save-as-PDF. Strips the terminal chrome and prints the content
-   as a plain document, so there is only one copy of the résumé text to
-   maintain instead of a parallel print-only markup tree. */
+/* Print / save-as-PDF.
 
-@page { margin: 0.5in }
+   Hides the entire stylised page and prints only `.print-resume`, which
+   assets/print-resume.js generates from resume.json. Target is one page.
+   Everything here is scoped to @media print via the media attribute on
+   the <link>, except the .print-resume { display:none } screen rule which
+   lives in site.css. */
+
+@page { margin: 0.4in; size: auto }
 
 html, body {
   background: #fff !important;
-  color: #1a1a1a !important;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
-  font-size: 10.5px !important;
-  line-height: 1.45 !important;
-  text-shadow: none !important;
   height: auto !important;
   overflow: visible !important;
+  text-shadow: none !important;
 }
 
-#rain, #bgfx, #progress, #top-btn, .statusbar, .cmdk-overlay, .toast,
-nav.tabbar, .tabbar-wrap, .tabbar-spacer, .site-stats, .skip-link,
-.print-btn, .theme-btn, .copy-btn, .dot, .cursor, .topnav, .next-links {
-  display: none !important;
+/* Print the generated résumé and nothing else. */
+body > *:not(.print-resume) { display: none !important }
+
+.print-resume {
+  --pr-accent: #0e6b45;
+  --pr-ink: #1a1a1a;
+  --pr-sub: #555;
+  --pr-tint: #eef6f1;
+  --pr-rule: #cfe3d8;
+
+  display: block !important;
+  position: static;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  color: var(--pr-ink);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.4;
 }
 
-.wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important }
-
-.term {
-  background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  margin: 0 0 10px !important;
-  page-break-inside: auto;
+.print-resume .p-head {
+  border-bottom: 3px solid var(--pr-accent);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
 }
-.term::before { display: none !important }
-.term-body { padding: 0 !important }
-
-.term-bar {
-  background: none !important;
-  border: none !important;
-  border-bottom: 1.5px solid #0e6b45 !important;
-  padding: 0 0 3px !important;
-  margin: 14px 0 8px !important;
+.print-resume h1 {
+  font-size: 28px; font-weight: 800; letter-spacing: .01em;
+  margin: 0; color: var(--pr-accent);
 }
-.term-title {
-  margin: 0 !important;
-  color: #0e6b45 !important;
-  font-size: 11.5px !important;
-  font-weight: 800 !important;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+.print-resume .p-tagline {
+  margin: 2px 0 8px; font-size: 13px; font-weight: 600; color: var(--pr-sub);
 }
-.last-commit { display: none !important }
+.print-resume .p-contacts { margin: 0; font-size: 9.5px; color: var(--pr-sub) }
 
-section { opacity: 1 !important; transform: none !important; page-break-inside: avoid }
-
-.name { font-size: 26px !important; color: #0e6b45 !important; -webkit-text-fill-color: #0e6b45; animation: none !important }
-#boot { min-height: 0 !important; color: #555 !important; font-size: 10px !important; margin: 2px 0 6px }
-#boot .comment { display: none }
-
-.contacts { gap: 0 10px !important; margin-top: 4px !important }
-.contacts a {
-  border: none !important; padding: 0 !important;
-  color: #1a1a1a !important; font-size: 9.5px !important; font-weight: 600;
+.print-resume .p-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  column-gap: 22px;
 }
-.contacts a::before { content: '' !important }
-.contacts a.cta { background: none !important; color: #1a1a1a !important }
-.link-icon, .sr-only { display: none !important }
 
-pre.code, .article p, .article li, .diff li, .commit-meta {
-  color: #1a1a1a !important;
-  white-space: pre-wrap !important;
+.print-resume h2 {
+  font-size: 11.5px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .06em;
+  margin: 13px 0 6px; padding-bottom: 3px;
+  border-bottom: 1.5px solid var(--pr-rule);
+  color: var(--pr-accent);
 }
-pre.code { font-size: 9.5px !important; font-family: inherit !important }
+.print-resume .p-main h2:first-child,
+.print-resume .p-side h2:first-child { margin-top: 0 }
 
-.k, .s, .c, .p, .md-bold { color: #1a1a1a !important }
-.c { color: #666 !important }
-.metric { color: #0e6b45 !important; font-weight: 800 !important }
+.print-resume p { margin: 0 0 6px }
+.print-resume ul { margin: 2px 0 7px; padding-left: 13px }
+.print-resume li { margin: 0 0 3px }
+.print-resume li::marker { color: var(--pr-accent) }
+.print-resume b.p-num { color: var(--pr-accent); font-weight: 800 }
 
-.commit { padding: 6px 0 !important; border-bottom: none !important; page-break-inside: avoid }
-.commit-line1 { display: none !important }
-.commit-msg { font-size: 11.5px !important; margin: 0 0 2px !important; color: #1a1a1a !important }
-.commit-meta { font-size: 9px !important; color: #555 !important }
-.diff li { font-size: 9.5px !important; margin-bottom: 2px !important }
-.diff li::before { color: #0e6b45 !important }
-
-.chips { gap: 0 !important; margin: 2px 0 6px !important; display: block !important }
-.chip {
-  background: none !important; border: none !important;
-  color: #333 !important; padding: 0 !important; font-size: 9.5px !important;
+.print-resume .p-job { margin-bottom: 9px; page-break-inside: avoid }
+.print-resume .p-job-top {
+  display: flex; justify-content: space-between;
+  align-items: baseline; gap: 10px;
 }
-.chip::after { content: ' · '; color: #999 }
-.chip:last-child::after { content: '' }
+.print-resume .p-job-title { font-weight: 700; font-size: 11.5px }
+.print-resume .p-job-dates {
+  font-weight: 600; color: var(--pr-sub); font-size: 9.5px; white-space: nowrap;
+}
+.print-resume .p-job-sub {
+  font-weight: 600; color: var(--pr-accent); margin-bottom: 3px; font-size: 10px;
+}
 
-a { color: #1a1a1a !important; text-decoration: none !important }
+.print-resume .p-project { margin-bottom: 6px; page-break-inside: avoid }
+.print-resume .p-project-head { font-weight: 700; font-size: 10.5px }
+.print-resume .p-project-stack {
+  font-weight: 400; color: var(--pr-sub); font-size: 8.5px;
+}
 
-/* article pages */
-.article h1 { font-size: 20px !important; color: #0e6b45 !important }
-.article h2 { font-size: 13px !important; border-bottom: 1px solid #cfe3d8 !important; margin: 18px 0 6px !important }
-.article .term { border: 1px solid #ddd !important; page-break-inside: avoid }
-.article .term pre { font-size: 8.5px !important; padding: 8px !important }
-table.data { font-size: 8.5px !important; page-break-inside: avoid }
-table.data th { background: #eef6f1 !important; color: #0e6b45 !important }
-table.data th, table.data td { border-color: #cfe3d8 !important }
-.callout { border: 1px solid #ddd !important; border-left: 3px solid #0e6b45 !important; color: #333 !important }
-.kicker { color: #0e6b45 !important }
-.meta { border-bottom: 1px solid #cfe3d8 !important; color: #666 !important }
+.print-resume .p-side {
+  background: var(--pr-tint); border-radius: 6px; padding: 3px 14px 12px;
+}
+.print-resume .p-skill-group { margin-bottom: 8px }
+.print-resume .p-skill-group b {
+  display: block; font-size: 10px; color: var(--pr-ink); margin-bottom: 3px;
+}
+.print-resume .p-skill-group span { font-size: 9.5px; color: var(--pr-sub) }
+.print-resume .p-side ul { padding-left: 12px }
+.print-resume .p-side li { margin-bottom: 6px }
+
+.print-resume .p-edu-degree { font-weight: 700; font-size: 10.5px; margin-bottom: 1px }
+.print-resume .p-edu-school { color: var(--pr-sub); font-size: 9.5px }
+
+/* Mobile print pipelines (iOS Safari, Android Chrome) ignore `size: auto`
+   and force a fixed page height, so the fix is a tighter layout that fits
+   it — not a page-size change. Scoped to touch devices so desktop print,
+   which already fits, is untouched. */
+@media print and (pointer: coarse) {
+  .print-resume { font-size: 8.5px; line-height: 1.25 }
+  .print-resume h1 { font-size: 24px }
+  .print-resume .p-tagline { font-size: 11px; margin: 2px 0 6px }
+  .print-resume .p-contacts { font-size: 8px }
+  .print-resume h2 { font-size: 10px; margin: 10px 0 5px; padding-bottom: 2px }
+  .print-resume p { margin: 0 0 4px }
+  .print-resume ul { margin: 2px 0 5px }
+  .print-resume li { margin: 0 0 2px }
+  .print-resume .p-job { margin-bottom: 7px }
+  .print-resume .p-job-title { font-size: 10px }
+  .print-resume .p-job-dates { font-size: 8px }
+  .print-resume .p-job-sub { font-size: 8.5px; margin-bottom: 2px }
+  .print-resume .p-project { margin-bottom: 5px }
+  .print-resume .p-project-head { font-size: 9px }
+  .print-resume .p-project-stack { font-size: 7.5px }
+  .print-resume .p-skill-group { margin-bottom: 6px }
+  .print-resume .p-skill-group b { font-size: 8.5px; margin-bottom: 2px }
+  .print-resume .p-skill-group span { font-size: 8px }
+  .print-resume .p-side li { margin-bottom: 4px }
+  .print-resume .p-edu-degree { font-size: 9px }
+  .print-resume .p-edu-school { font-size: 8px }
+}

@@ -478,6 +478,10 @@ pre.code { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 
 }
 .toast[hidden] { display: none }
 
+/* The print-only résumé (built from resume.json by print-resume.js) is
+   never shown on screen; print.css reveals it. */
+.print-resume { display: none }
+
 /* ── a11y ──────────────────────────────────────────────────── */
 ::selection { background: var(--accent-dim); color: var(--bg) }
 .sr-only {

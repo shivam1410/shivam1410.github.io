@@ -237,6 +237,8 @@
     { label: 'Go to skills', kind: 'nav', run: function () { goto('/#skills'); } },
     { label: 'Go to education', kind: 'nav', run: function () { goto('/#education'); } },
     { label: 'Read: Activity Hub', kind: 'nav', hint: 'article', run: function () { goto('/projects/activity-hub.html'); } },
+    { label: 'Read: gi-hub', kind: 'nav', hint: 'article', run: function () { goto('/projects/gi-hub.html'); } },
+    { label: 'Read: Local Expenses', kind: 'nav', hint: 'article', run: function () { goto('/projects/local-expenses.html'); } },
     { label: 'Read: AI Feed', kind: 'nav', hint: 'article', run: function () { goto('/projects/ai-feed.html'); } },
     { label: 'Cycle theme', kind: 'action', hint: 'matrix / dark / light', run: cycleTheme },
     { label: 'Copy email address', kind: 'action', hint: CONTACT.email, run: function () {

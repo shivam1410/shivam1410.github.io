@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gi-hub — one language model, shared by every app on the phone</title>
+<meta name="description" content="An Android APK that hosts a single on-device LLM runtime and lends it to other apps over a bound AIDL service — one model on disk, one RAM footprint, one KV cache. Plus the 70s→7s performance journey and the non-obvious things it cost to learn.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/gi-hub.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/gi-hub.html">
+<meta property="og:title" content="gi-hub — one language model, shared by every app on the phone">
+<meta property="og:description" content="A bound AIDL service that shares one LLM runtime across apps, and the 16 non-obvious things it cost to learn.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · android · shared runtime</p>
+  <h1>gi-hub — one language model, shared by every app on the phone</h1>
+  <p class="subtitle">A single APK hosts the inference runtime and lends it out over a bound AIDL service. One model on disk, one RAM footprint, one KV cache — and any number of consumer apps.</p>
+
+  <div class="meta">
+    <span>2026 · in progress</span>
+    <span>Kotlin · AIDL · JNI</span>
+    <span>llama.cpp + LiteRT-LM</span>
+    <span>Android 15+</span>
+    <span>built with Claude Code</span>
+    <span>private repo</span>
+  </div>
+
+  <p>The first version of <a href="/projects/activity-hub.html">Activity Hub</a> loaded model weights inside the app. That works perfectly until you want a second app to do the same thing — and then you are holding two copies of a gigabyte-plus model in RAM on a mid-range phone, paying two cold loads, keeping two KV caches warm.</p>
+
+  <p>So the runtime moved out. <code>gi-hub</code> is an APK whose only job is to own the model and answer questions on other apps' behalf.</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">architecture</span></div>
+<pre><code>                    ┌──────────────────────────────────────┐
+                    │            gi-hub  (APK)             │
+ activity-hub  ──┐  │  ┌────────────────────────────────┐  │
+ local-expenses ─┼─►│  │       InferenceService         │  │
+ next consumer ──┘  │  │       (foreground, bound)      │  │
+                    │  │                                │  │
+                    │  │  IInferenceService  streaming  │  │
+                    │  │                     + grammar  │  │
+                    │  │  ISimpleInference   init /     │  │
+                    │  │                     generate / │  │
+                    │  │                     shutdown   │  │
+                    │  │                                │  │
+                    │  │  engines:                      │  │
+                    │  │    LiteRT-LM → Gemma 4 E2B-it  │  │
+                    │  │    llama.cpp → Qwen 2.5 1.5B   │  │
+                    │  └────────────────────────────────┘  │
+                    │   one model · one ~1.3 GB footprint  │
+                    │   one KV cache                       │
+                    └──────────────────────────────────────┘</code></pre>
+  </div>
+
+  <p>Consumers bind over Binder IPC and stream tokens across the process boundary. They ship no model code, no weights, and no native inference library. On the client side the whole surface is a typed <code>AsyncIterable</code>.</p>
+
+  <h2>Getting it from 70 seconds to 7</h2>
+
+  <p>The first working round trip took about seventy seconds for a single planner prompt on a Pixel 7a. That is not a slow feature, it is a broken one. Four phases later it was seven.</p>
+
+  <table class="data">
+    <thead>
+      <tr><th>Phase</th><th>Engine</th><th>Model</th><th>Backend</th><th>Steady-state</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1 — baseline</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_K_M</td><td>CPU, no flags</td><td>~70 s</td></tr>
+      <tr><td>2 — CPU tuned</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_0</td><td>CPU + KleidiAI + OpenMP</td><td>~30 s</td></tr>
+      <tr><td>3 — Vulkan</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_0</td><td>Mali-G710 / Vulkan</td><td>~18 s <em>(dead end)</em></td></tr>
+      <tr class="highlight"><td>4 — runtime swap</td><td>LiteRT-LM</td><td>Gemma 4 E2B-it</td><td>GPU (OpenCL) + MTP</td><td>~7 s</td></tr>
+    </tbody>
+  </table>
+
+  <p>Steady-state means the model is already resident; a cold load adds another 4–10 s. The test prompt mirrors the real workload — about 220 input tokens of chat template plus tool catalogue plus question, expecting ~50 tokens of JSON back.</p>
+
+  <h3>Why the "better" quantisation was slower</h3>
+
+  <p><strong>Q4_0 beats Q4_K_M on ARM</strong>, which is the opposite of what the naming suggests. ggml's K-quant formats do not have the hand-tuned NEON and <code>sdot</code> kernels that <code>Q4_0</code> has on arm64, so the baseline was running a generic dequantise-to-FP16 path.</p>
+
+  <p>But the fix only lands with the right build flags, and this is the part that cost real time: <strong>KleidiAI needs <code>+dotprod</code> in the arch flag, not just <code>=ON</code>.</strong> ggml's CMake string-matches <code>ARCH_FLAGS</code> looking for <code>+dotprod</code> / <code>+i8mm</code>, and silently skips compiling the accelerated kernel sources if it doesn't find them. So you enable ARM's GEMM accelerator, measure no change, and reasonably conclude it doesn't help on your workload. It does — it was never in the binary.</p>
+
+  <p>Its sibling is a trap in the other direction: <strong><code>+i8mm</code> is a foot-gun on a big.LITTLE Tensor G2</strong>, where the core types don't share the same instruction support and the scheduler will happily land you on a core that doesn't want it.</p>
+
+  <h3>The Vulkan dead end</h3>
+
+  <p>Phase 3 looks like progress — 30 s down to 18 s — and it is the most misleading number in the table. <strong>Vulkan on a Mali-G710 is a bandwidth wash, not a kernel-efficiency win.</strong> Memory bandwidth is the ceiling on this class of SoC, and moving matmuls to the GPU does not raise it. Chasing further GPU tuning would have been weeks for nothing; swapping runtime <em>and</em> model was what actually moved the number.</p>
+
+  <p>The related finding: <strong>multi-token prediction only wins on GPU, never on CPU.</strong> On the CPU path it costs more than it saves.</p>
+
+  <h2>Four things Android did not want me to do</h2>
+
+  <h3>The model file the native runtime cannot read</h3>
+
+  <p>You <code>adb push</code> the Gemma weights to <code>/sdcard/Android/data/com.gi.hub/files/</code>, because on an unrooted device that is the only writable path. Then LiteRT-LM's native <code>open(2)</code> returns <code>EACCES</code>.</p>
+
+  <p>Android 11+ mounts that directory over FUSE for user-space visibility, and native code operating in a different SELinux context cannot traverse it the way the JVM can. The fix is unglamorous: on first <code>load()</code>, stream the file into <code>context.filesDir</code> — real internal storage — then delete the external copy. It is a one-time ~2.6 GB read-and-write costing 10–20 s on a Pixel 7a, and every load after that is free.</p>
+
+  <h3>AIDL Parcelables are byte-compatible, not source-compatible</h3>
+
+  <p>The AIDL files are forward declarations; the real Parcelable classes are Kotlin under <code>com.gi.hub.api.*</code>, and every consumer APK must ship <em>byte-compatible</em> copies in the same package path — not merely the same shape.</p>
+
+  <p>Fields are positional in the parcel. Append a field with a default and old consumers still parse fine, because the parcel ends short and the default fills in. Insert one in the middle and you get <code>BadParcelableException</code> in every consumer until each is rebuilt. The rule that fell out of that: <strong>only append, never insert</strong> — and bump <code>INTERFACE_VERSION</code> even for appends so consumers can detect what they are talking to.</p>
+
+  <p>Adjacent trap: <code>getInterfaceVersion()</code> is reserved by stable-AIDL, so it is not available as a name for your own versioning.</p>
+
+  <h3>Cross-app Binder needs a shared signing key</h3>
+
+  <p><code>com.gi.hub.permission.BIND_INFERENCE</code> is declared <code>protectionLevel="signature"</code>, so the OS grants it only to apps signed with the same key as the declarer. Consumers and gi-hub must therefore share a keystore.</p>
+
+  <p>In debug this works without any setup, which is precisely the danger — Android ships one debug keystore per machine, so everything signed locally matches by accident. The first release build where one APK is signed with a different key, every cross-app bind fails at the OS level with no error a user could act on.</p>
+
+  <h3>The native module is generated, not written</h3>
+
+  <p><code>expo prebuild --clean</code> regenerates the whole <code>android/</code> tree, so anything hand-edited there is already gone. The AIDL files, the mirrored Parcelables and the React Native bridge module are all written into place by an Expo config plugin on every prebuild, from a read-only mirror of the gi-hub source. The plugin hard-fails with a pointer to the sync script if that mirror is missing — a loud failure being much cheaper than a stale interface.</p>
+
+  <h2>Design calls worth defending</h2>
+
+  <p><strong>Engine selection is global, not per-consumer.</strong> The service hosts exactly one engine at a time and the <em>user</em> picks it from gi-hub's admin screen — consumer apps do not choose. Two engines resident at once would defeat the entire reason the service exists, and per-app engine choice would mean every consumer shipping its own opinion about which model is best, fragmenting the shared-runtime story. The AIDL call is still there for diagnostics; it is just not exposed in consumer UIs.</p>
+
+  <p><strong>Idle-unload is five minutes.</strong> When the last client unbinds, a timer starts; if it fires with no rebind, the engine unloads and 1.3–2.6 GB comes back. Thirty seconds recovers RAM fast but makes every background-then-foreground cycle pay a 4–10 s cold load. Thirty minutes never goes cold but holds RAM through long idle gaps. Five minutes keeps the common "back to the app" cycle warm, and there is a manual unload button for people who want their memory back sooner.</p>
+
+  <p><strong>Grammars are a hint, not a guarantee.</strong> llama.cpp enforces GBNF hard. Gemma 4 through LiteRT-LM does not honour it at all. Since the runtime is swappable, no caller may assume constrained output — so JSON extraction and repair at the orchestrator level is the real safety net on both engines, and the grammar is an optimisation where it happens to work.</p>
+
+  <p><strong>Cancellation lands on token boundaries.</strong> <code>stream.cancel()</code> over Binder is not instant; it takes effect at the next token. Any UI that pretends otherwise will look broken.</p>
+
+  <h2>Where it stands</h2>
+
+  <p>Both AIDL surfaces are implemented with a real JNI bridge to llama.cpp alongside the LiteRT-LM path, and two consumers bind to it today: <a href="/projects/activity-hub.html">Activity Hub</a> for its Ask Anything pipeline, and <a href="/projects/local-expenses.html">Local Expenses</a> for transaction extraction and promotion classification.</p>
+
+  <p>The thing I did not expect going in is how little of the work was model work. Almost all of it was process boundaries, file permissions, build-flag archaeology and versioning discipline — ordinary systems engineering that happens to have a language model at the far end.</p>
+
+  <div class="callout warn">
+    <b>Not public.</b> The repo and its sibling mirror are private. The four internal docs — architecture, integration contract, benchmark journey, and a scrapbook of 16 learnings — are what this page is drawn from. If you are building something adjacent, <a href="mailto:gargshivam482@gmail.com">email me</a> and I will happily share the AIDL contract or the build flags.
+  </div>
+
+  <div class="next-links">
+    <a href="/projects/activity-hub.html">Consumer: Activity Hub →</a>
+    <a href="/projects/local-expenses.html">Consumer: Local Expenses →</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

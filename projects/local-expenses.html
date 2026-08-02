@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Expenses — expense tracking that stops asking you to type</title>
+<meta name="description" content="An offline-first Android expense tracker that reads bank SMS and UPI notifications, sorts real transactions from marketing spam with an on-device model, splits bills in exact integer paise, and moves your data between phones over a QR-paired local channel.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/local-expenses.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/local-expenses.html">
+<meta property="og:title" content="Local Expenses — expense tracking that stops asking you to type">
+<meta property="og:description" content="Two interchangeable on-device LLM engines, integer-paise split math, and a QR-paired peer-to-peer transfer. No server.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · android · on-device inference</p>
+  <h1>Local Expenses — expense tracking that stops asking you to type</h1>
+  <p class="subtitle">It reads the bank SMS you already get, works out which ones are real, splits bills without ever losing a paisa, and moves everything to your next phone over a QR-paired local channel. No server, no account required.</p>
+
+  <div class="meta">
+    <span>Dec 2025 → present</span>
+    <span>React Native · Expo · SQLite</span>
+    <span>Gemini Nano + gi-hub</span>
+    <span>Nearby Connections</span>
+    <span>built with Claude Code</span>
+    <span>private repo</span>
+  </div>
+
+  <p>Every expense app dies the same death: it is a data-entry chore wearing a chart. You use it enthusiastically for nine days, miss a week, and then the numbers are fiction so you stop opening it.</p>
+
+  <p>But the data already exists. Every card swipe and UPI payment generates an SMS or a notification within seconds. The problem was never capture — it was that reading those messages reliably is genuinely hard, and until recently the only way to do it well was to ship them to somebody's server.</p>
+
+  <h2>Two engines behind one interface</h2>
+
+  <p>Transaction extraction runs on the phone. The orchestrators never talk to a model directly — they talk to a single <code>LlmEngine</code> interface with two implementations behind it:</p>
+
+  <table class="data">
+    <thead><tr><th>Engine</th><th>Runtime</th><th>Availability</th></tr></thead>
+    <tbody>
+      <tr><td><code>gemininano</code></td><td>Gemini Nano via ML Kit GenAI Prompt API (AICore)</td><td>Capable devices only (Pixel 9/10 class). Default where usable.</td></tr>
+      <tr><td><code>gihub</code></td><td><a href="/projects/gi-hub.html">gi-hub</a> bound service — Gemma via LiteRT, Qwen via llama.cpp</td><td>The widest-supported fallback.</td></tr>
+    </tbody>
+  </table>
+
+  <p>The preference is persisted, but <code>getActiveEngine()</code> resolves it to something that actually works — if Gemini Nano is selected on a device where the model was never downloaded, or on the wrong platform entirely, it transparently falls back to gi-hub. Callers never special-case it.</p>
+
+  <p>Making that swap invisible forced a useful discipline. The two runtimes do not have the same capabilities: llama.cpp enforces GBNF grammars hard, and the Prompt API has no grammar support at all. So the grammar is treated strictly as an optimisation, and <strong>JSON extraction and repair at the orchestrator is the real safety net</strong> — validated against the user's actual category catalogue. Never trust the raw output shape, on either engine.</p>
+
+  <h2>The classifier that earns its keep</h2>
+
+  <p>The single highest-value model call in the app is also the smallest. Indian bank SMS traffic is maybe one part real transaction to four parts marketing: cashback offers, pre-approved loans, reward-point expiry, "you have won" spam — much of it formatted to look exactly like a debit alert, because that is what gets opened.</p>
+
+  <p>A naive regex extractor turns all of it into expenses, and the user gets a ledger full of imaginary spending. So once a message has been extracted into a candidate transaction, it goes to a classifier that labels it <code>transaction</code> or <code>promotion</code>, constrained by a grammar so tiny the model can only emit one of two objects:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">the entire output space</span></div>
+<pre><code>{"label":"transaction"}
+{"label":"promotion"}</code></pre>
+  </div>
+
+  <p>Hard-enforced on llama.cpp, best-effort on Gemma — and parsed defensively regardless. This is the shape I keep coming back to with small models: do not ask them to produce your data structure, ask them to make one decision you can validate in a line of code.</p>
+
+  <h2>Splitting money without losing any</h2>
+
+  <p>The bill-splitting feature looks like a product feature and is really an arithmetic problem. Split ₹1,000 three ways in floating point and you get three amounts that do not add up to ₹1,000, and the discrepancy compounds every time somebody settles up.</p>
+
+  <p>So all exact arithmetic happens in <strong>integer minor units — paise</strong> — and converts back to rupees only at the boundary. Splitting can never create or destroy a paisa. Four split modes share the pipeline:</p>
+
+  <ul>
+    <li><code>equal</code> — per-member value ignored</li>
+    <li><code>exact</code> — absolute amounts, validated to sum correctly</li>
+    <li><code>percent</code> — percentages</li>
+    <li><code>shares</code> — arbitrary weights</li>
+  </ul>
+
+  <p>The module has no Firestore, SQLite or React Native dependency at all, which means the money logic is unit-testable in complete isolation — and it is tested, because this is the one part of the app where being subtly wrong is worse than crashing. Inconsistent input raises a <code>SplitValidationError</code> rather than quietly rounding, and settlement reduces the balance graph to a minimal set of transfers so nobody pays three people when one payment would do.</p>
+
+  <div class="callout">
+    <b>The rule:</b> money in integers, at the smallest unit the currency has, converted for display only. Every rounding bug I have ever chased in a financial feature traces back to violating that once, early, somewhere convenient.
+  </div>
+
+  <h2>Moving data between phones with no server in the middle</h2>
+
+  <p>An offline-first app with no account still has to answer "I got a new phone." The transfer runs over Google Nearby Connections, and the transport imposed most of the design: it exposes only a text channel, so the payload is gzipped, base64-encoded, split into 12 KB chunks and reassembled on the far side, with the sender pushing a fixed number of chunks before waiting for an acknowledgement so a slow receiver cannot be overrun.</p>
+
+  <p>Pairing is the interesting half. Nearby Connections encrypts the channel, but encryption is not authorisation — without more, any nearby device could ask to push or pull data. So the receiver displays a QR containing two random values: a <code>session</code>, used as the Nearby advertising name so the sender connects to the right device, and a <code>secret</code> the sender must present after connecting, proving it actually scanned <em>this</em> receiver's screen. Out-of-band pairing, in other words, using the one channel an attacker across the room does not have: line of sight.</p>
+
+  <p>The protocol was ported unchanged on the wire from <a href="/projects/activity-hub.html">Activity Hub</a>, which needed exactly the same thing. That reuse was the first sign these two apps were really one platform with two front ends.</p>
+
+  <h2>The rest of it</h2>
+
+  <ul>
+    <li><strong>Shared lists and people</strong> — Splitwise-style groups with per-person balances and settlement suggestions.</li>
+    <li><strong>Recurring transactions</strong> — rent, subscriptions and EMIs materialised on schedule instead of re-entered.</li>
+    <li><strong>Budgets and dashboard</strong> — category budgets with charts over the local database.</li>
+    <li><strong>Catalog</strong> — user-owned categories and payees, which double as the validation vocabulary the model's output is checked against.</li>
+    <li><strong>AI chat</strong> — plain-English questions answered by querying the local database, same planner-then-query shape as Activity Hub.</li>
+    <li><strong>Google Sheets sync</strong> — for the spreadsheet habit nobody gives up, plus Google sign-in for shared groups.</li>
+  </ul>
+
+  <h2>What I would tell someone starting this</h2>
+
+  <p>The interesting engineering was not the model. It was the boundaries around it: a validation catalogue so hallucinated categories cannot enter the database, integer arithmetic so splitting is provably conservative, a two-value QR handshake so a local transport becomes an authorised one, and an engine interface that lets the best available runtime win per device without any caller knowing.</p>
+
+  <p>The model is the least reliable component in the system. Everything above is the scaffolding that makes it safe to depend on anyway.</p>
+
+  <div class="callout warn">
+    <b>Not public.</b> Like the other two, this repo holds too much of my actual financial history to open up. If a specific piece is useful to you — the split math, the Nearby protocol, the promotion classifier prompt — <a href="mailto:gargshivam482@gmail.com">ask me</a>.
+  </div>
+
+  <div class="next-links">
+    <a href="/projects/gi-hub.html">The shared runtime: gi-hub →</a>
+    <a href="/projects/activity-hub.html">Sibling app: Activity Hub →</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -58,6 +58,7 @@
     <span>React Native · Expo · SQLite</span>
     <span>Android 15+ · Kotlin · AIDL</span>
     <span>llama.cpp → LiteRT-LM</span>
+    <span>built with Claude Code</span>
     <span>private repo</span>
   </div>
 
@@ -164,6 +165,8 @@ other client  ──┘       └─ InferenceService  (foreground, bound)
 
   <p>Activity Hub itself now contains no model code at all. It binds to the service, streams tokens back across the Binder boundary, and is otherwise ignorant of what is running on the other side. The AIDL surface and the Kotlin bridge are <em>generated</em> at build time by an Expo config plugin, which rewrites them into the <code>android/</code> tree on every prebuild — because <code>expo prebuild --clean</code> regenerates that directory wholesale and anything hand-edited there is already gone.</p>
 
+  <p>That runtime has since become its own project, with a second consumer app bound to it. <a href="/projects/gi-hub.html">The gi-hub write-up</a> covers the AIDL contract, the engine-swapping design, and the four ways Android actively resists sharing a model between processes.</p>
+
   <h2>Making it fast: 70 seconds to 7</h2>
 
   <p>The first working end-to-end run took about seventy seconds for a single planner prompt on a Pixel 7a. That is not a slow feature; that is a broken one. Getting it to seven took three phases and one dead end.</p>
@@ -224,5 +227,7 @@ other client  ──┘       └─ InferenceService  (foreground, bound)
 
 <script src="/assets/search-index.js"></script>
 <script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

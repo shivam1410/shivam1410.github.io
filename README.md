@@ -20,13 +20,47 @@ assets/
   article.css                   long-form layer for the write-ups
   print.css                     print/PDF stylesheet (media="print")
   site.js                       theme, ⌘K palette, rain, boot sequence
+  print-resume.js               builds the print résumé from resume.json
   search-index.js               the ⌘K search corpus — hand-maintained
   icon.svg                      favicon
 
 projects/
   activity-hub.html             write-up: on-device LLM activity tracker
+  gi-hub.html                   write-up: shared on-device inference runtime
+  local-expenses.html           write-up: SMS-driven expense tracker
   ai-feed.html                  write-up: static site + nightly LLM pipeline
 ```
+
+## Printing
+
+`⌘P` (or the `./print-resume.sh` button) produces a clean one-page PDF.
+
+It does **not** print the visible page. The screen markup is deliberately
+stylised — literal `**bold**`, `# headings`, JSON braces, yaml keys — which
+reads well as a terminal and terribly on paper, and CSS cannot strip literal
+text. So `assets/print-resume.js` builds a separate, semantic résumé DOM from
+**`resume.json`**, and `print.css` hides everything else.
+
+That means `resume.json` is the single source of truth for the PDF. Update it
+and the printed résumé follows; there is no second copy to keep in sync. The
+tradeoff: the print path needs `fetch`, so preview over a local server rather
+than `file://`.
+
+## Analytics
+
+[GoatCounter](https://www.goatcounter.com/) — no cookies, no personal data,
+skips localhost, GDPR-clean. One script tag per page pointing at
+`https://shivam1410.goatcounter.com/count`; dashboard at the same host.
+
+> **Setup:** the site code must be registered once at
+> [goatcounter.com/signup](https://www.goatcounter.com/signup) as
+> **`shivam1410`**. Until then the count request 404s harmlessly — no
+> broken UI, just no data.
+
+The previous komarev `ghpvc` badge was removed: it counts *GitHub profile*
+views keyed by username, so hosting it here mixed profile visits and site
+hits into one meaningless number, and leaked every visitor's IP to a third
+party for the privilege.
 
 ## Themes
 
