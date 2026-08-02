@@ -143,6 +143,27 @@ window.SITE_INDEX = [
     text: 'All exact arithmetic happens in integer minor units — paise — and converts to rupees only at the boundary, so splitting can never create or destroy a paisa. Four split modes: equal, exact, percent, shares. The module has no database or React Native dependency so the money logic is unit-testable in isolation. Transfer runs over Nearby Connections, which exposes only a text channel, so the payload is gzipped, base64-encoded and chunked with acknowledgement backpressure. Encryption is not authorisation: the receiver shows a QR with a session and a secret, so only a device that saw the screen can push or pull.'
   },
   {
+    title: 'Sketch Seed',
+    where: 'projects.json',
+    url: '/projects/sketch-seed.html',
+    tags: ['project', 'android', 'kotlin', 'compose', 'habit', 'drawing', 'sketch', 'gemini nano', 'material 3'],
+    text: 'A 100-day drawing habit app for Android that never asks what you want to draw, because deciding is the part that kills the habit. One prompt a day, revealed only when you open the app. The day number is arithmetic on a date baked into the prompt pack, so everyone running the same build sees the same prompt with no server, no accounts and no sync. Kotlin, Jetpack Compose, Material 3, DataStore, Gemini Nano. Prompts ramp from Apple to Self Portrait ordered by skill rather than subject.'
+  },
+  {
+    title: 'Sketch Seed — three counters that are not the same',
+    where: 'article',
+    url: '/projects/sketch-seed.html',
+    tags: ['streak', 'habit design', 'progress', 'missed day', 'joining late'],
+    text: 'Calendar day, completed count and streak are kept strictly separate. A missed day kills the streak permanently but costs you nothing else — the prompt stays open and can be drawn later, and finishing it does not resurrect the streak because you genuinely did not draw that day. Separating them fixes joining late for free: install on day 40 and days 1 to 39 are all waiting, so you still get the beginner ramp. Having drawn yesterday but not yet today still counts as alive; the streak only dies once a full calendar day passes empty. Extra sketches are deliberately inert — they never count toward the hundred, never move the streak, never unlock the next day.'
+  },
+  {
+    title: 'Sketch Seed — permissions, AI and backup',
+    where: 'article',
+    url: '/projects/sketch-seed.html',
+    tags: ['camera permission', 'fileprovider', 'auto backup', 'drive', 'appdatafolder', 'workmanager', 'gemini nano', 'timeout'],
+    text: 'Camera capture stays permission-free specifically because the app declares no CAMERA permission — the platform only demands the grant for ACTION_IMAGE_CAPTURE once an app declares it. Gemini Nano writes an optional one-line drawing tip and is treated as garnish: every stage timeout-bounded, the UI distinguishes downloading the model from running inference rather than showing an unqualified spinner, every failure resolves to no tip. Backup outgrew Android Auto Backup because of its 25 MB per-app cap, so it moved to Google Drive appDataFolder with a hand-written REST client rather than pulling in google-api-services-drive for four calls. The periodic worker must never show UI: if consent is missing it gives up quietly rather than throwing a sign-in sheet at you.'
+  },
+  {
     title: 'Earlier open-source work',
     where: 'projects.json',
     url: '/#projects',

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sketch Seed — a 100-day drawing habit that never asks what to draw</title>
+<meta name="description" content="An Android app that gives you one drawing prompt a day for 100 days. The day number comes from the calendar, not your progress — so everyone on the same build sees the same prompt, with no server, no accounts and no sync.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/sketch-seed.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/sketch-seed.html">
+<meta property="og:title" content="Sketch Seed — a 100-day drawing habit that never asks what to draw">
+<meta property="og:description" content="One prompt a day for 100 days, scheduled by arithmetic on a date. No server, no accounts, no sync.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · android · habit design</p>
+  <h1>Sketch Seed — a 100-day drawing habit that never asks what to draw</h1>
+  <p class="subtitle">One prompt a day, revealed only when you open the app. The schedule is arithmetic on a date, so everyone running the same build draws the same thing — with no server, no accounts and no sync.</p>
+
+  <div class="meta">
+    <span>Aug 2026 · day 1 was 2 Aug</span>
+    <span>Kotlin · Jetpack Compose</span>
+    <span>Material 3 · DataStore</span>
+    <span>Gemini Nano</span>
+    <span>built with Claude Code</span>
+    <span>not yet published</span>
+  </div>
+
+  <p>The app never asks <em>"what do you want to draw today?"</em> — because deciding is the part that kills the habit. It says <em>"here's today's sketch"</em> and gets out of the way.</p>
+
+  <p>Everything else in it follows from taking that one sentence seriously.</p>
+
+  <h2>Three counters that look the same and are not</h2>
+
+  <p>Most habit apps collapse "what day is it", "how much have you done" and "how consistent are you" into a single number, and then have to decide what a missed day does to it. Sketch Seed keeps them strictly apart:</p>
+
+  <table class="data">
+    <thead><tr><th>Counter</th><th>What it means</th><th>What a missed day does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Day 17 of 100</strong></td><td>What the calendar says today is</td><td>Nothing — it moves on regardless</td></tr>
+      <tr><td><strong>Completed</strong></td><td>How many you have actually finished</td><td>Nothing — missed days stay open</td></tr>
+      <tr><td><strong>Streak</strong></td><td>Consecutive calendar days you drew</td><td>Resets to zero, permanently</td></tr>
+    </tbody>
+  </table>
+
+  <p>So the streak is allowed to be brutal, because nothing else depends on it. Skip day 8 and the streak dies — that is what a streak <em>is</em>. But day 8's prompt is still sitting there, and you can draw it whenever. Finishing it does <strong>not</strong> resurrect the streak, because you genuinely didn't draw that day; the completion is recorded against the day you actually drew it.</p>
+
+  <p>One small mercy in the streak maths: having drawn yesterday but not yet today still counts as alive. The streak only dies once a full calendar day passes with nothing in it. An app that shows you a dead streak at 9am for a day you haven't had yet is just lying to make a point.</p>
+
+  <div class="callout">
+    <b>The payoff:</b> separating those three fixes joining late for free. Install on day 40 and days 1–39 are all waiting, so you still get the beginner ramp instead of being dropped into <code>Bicycle Wheel</code> on your first evening.
+  </div>
+
+  <h2>A shared schedule with no server</h2>
+
+  <p>Day N is the Nth day after a <code>startDate</code> baked into the prompt pack. That's the entire sync mechanism. Hand the APK to a friend and you are on the same prompt every day, automatically — streaks and completion stay personal to each phone, and only the schedule is shared. Change <code>startDate</code> and you fork the schedule for everyone on that build.</p>
+
+  <p>It is the cheapest possible answer to "how do we all see the same thing today", and it costs nothing to run forever. No backend, no accounts, no clock skew, no outage.</p>
+
+  <p>The corollary is that <strong>nothing ahead is readable</strong>. Days the calendar hasn't reached are locked and don't even carry their prompt text in memory, so the grid shows finished sketches, open days and padlocks — never a spoiler.</p>
+
+  <h2>The prompts are hand-written, on purpose</h2>
+
+  <p>100 days ramping from <code>Apple</code> to <code>Self Portrait</code>, ordered by <strong>skill rather than subject</strong> — the order teaching material tends to converge on:</p>
+
+  <table class="data">
+    <thead><tr><th>Days</th><th>Practising</th></tr></thead>
+    <tbody>
+      <tr><td>1–14</td><td>Line and shape confidence</td></tr>
+      <tr><td>15–26</td><td>Proportion and measuring</td></tr>
+      <tr><td>27–40</td><td>Form and ellipses</td></tr>
+      <tr><td>41–54</td><td>Perspective</td></tr>
+      <tr><td>55–66</td><td>Value and shading</td></tr>
+      <tr><td>67–76</td><td>Texture</td></tr>
+      <tr><td>77–87</td><td>Organic form and gesture</td></tr>
+      <tr><td>88–96</td><td>Faces</td></tr>
+      <tr><td>97–100</td><td>Composition</td></tr>
+    </tbody>
+  </table>
+
+  <p>Difficulty climbs continuously rather than in flat blocks, and days are rated on their own merits — <code>Bicycle Wheel</code> is HARD at day 49 while sitting inside the perspective run, because a wheel is an ellipse problem most beginners lose an hour to. Faces get ten days of runway rather than arriving cold.</p>
+
+  <p>This is the one thing a generated list would ruin. An LLM will happily produce a hundred drawing subjects; it will not produce a difficulty ramp that survives contact with a beginner at day 60, which is the only part that matters.</p>
+
+  <p>Prompt text is also short by design, because the subject doubles as the image-search term. The reference search looks for <code>"&lt;prompt&gt; sketch"</code> rather than the bare noun, which returns line drawings you can actually follow instead of photographs.</p>
+
+  <h2>Two permissions I did not have to ask for</h2>
+
+  <p>Capturing a sketch is camera or gallery, chosen per sketch, and neither needs a runtime permission.</p>
+
+  <p>The gallery route uses the system photo picker. The camera route delegates to whatever camera app you already have via <code>ACTION_IMAGE_CAPTURE</code> — and it stays permission-free <strong>specifically because the app declares no <code>CAMERA</code> permission</strong>. The platform only starts demanding the grant for that intent once an app declares it in its manifest. Declaring a permission you don't need is what creates the prompt. The camera writes into a cache directory exposed through a <code>FileProvider</code>, and the temp file is disposable once the image has been downscaled into place.</p>
+
+  <p>An earlier version used the ML Kit document scanner for auto-crop and de-skew. It's gone: it framed sketching as document scanning, and it dragged in Play Services for the privilege.</p>
+
+  <h2>AI as garnish, not dependency</h2>
+
+  <p>Gemini Nano generates an optional one-line drawing tip through the ML Kit Prompt API. Every design decision around it assumes it will fail:</p>
+
+  <ul>
+    <li>The API is beta, Gemini Nano is absent on plenty of hardware, and AICore will happily sit on a model download indefinitely.</li>
+    <li>Every stage is bounded by a timeout.</li>
+    <li>The UI says whether it is <em>downloading the model</em> or <em>running inference</em>, rather than showing an unqualified spinner — a spinner that might mean "two seconds" or "never" is worse than no feature.</li>
+    <li>Every failure resolves to "no tip".</li>
+    <li>It sits off the critical path of marking a day done, and can be switched off entirely.</li>
+  </ul>
+
+  <p>The base model lives in AICore and is shared system-wide, so the app never pulls down its own copy — the same "one model, many consumers" idea that <a href="/projects/gi-hub.html">gi-hub</a> had to build by hand on devices where AICore isn't an option.</p>
+
+  <h2>Backup, and the 25 MB problem</h2>
+
+  <p>The first version leaned on Android Auto Backup: no account, no sign-in, no API, the platform just handles it. It was the right instinct and it broke on one number — <strong>Auto Backup allows 25 MB per app</strong>, and a hundred sketch photos blow straight past that.</p>
+
+  <p>Two mitigations kept it alive for a while. Sketches downscale to 1600 px on the long edge and re-encode as JPEG. And because Auto Backup rules are static XML that cannot be flipped at runtime, an <em>Include sketch photos</em> toggle physically moved files between <code>filesDir/sketches</code> (backed up) and <code>noBackupFilesDir/sketches</code> (never backed up) — with Settings showing current usage and warning as the limit approached.</p>
+
+  <p>It still wasn't enough, so backup moved to <strong>Google Drive's <code>appDataFolder</code></strong> and Auto Backup is now switched off at the manifest. The Drive client is hand-written against the REST endpoints rather than pulling in <code>google-api-services-drive</code>, which would drag a large transitive stack in for the four calls this app actually makes. Everything is confined to the <code>drive.appdata</code> scope, so the app cannot see anything else in your Drive even by accident, and the backups never appear in the Drive UI. There is also plain file export and import for anyone who wants nothing to do with Google.</p>
+
+  <p>It runs itself, via a periodic worker — and the worker's contract is the interesting bit: <strong>it must never show UI.</strong> If consent is missing because you never signed in or revoked access, it gives up quietly and leaves the job to the manual button in Settings. A background task that throws up a sign-in sheet while you are doing something else is worse than no automatic backup at all.</p>
+
+  <h2>Extras that deliberately do nothing</h2>
+
+  <p>Some prompts take a minute. Rather than let that spare appetite go nowhere — or worse, tempt someone into burning tomorrow's prompt early — a finished day can hold as many extra sketches as you like.</p>
+
+  <p>They are inert by design: extras never count toward the hundred, never move the streak, and never unlock the next day. The journey stays exactly one day wide. This is the same instinct as keeping the three counters separate — give the enthusiasm somewhere to go, but do not let it corrupt the thing that measures consistency.</p>
+
+  <h2>Tech, and what is worth testing</h2>
+
+  <p>Single-module Kotlin app: Jetpack Compose and Material 3 with dynamic colour, DataStore plus kotlinx.serialization for persistence, Coil for images. No authentication, no analytics, no backend.</p>
+
+  <p>Persistence is one JSON blob rather than a database, because the whole journey is at most a hundred small records. No Room, no schema migrations, no annotation processor — a real saving at this size, and an obviously wrong call at ten times it.</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">layout</span></div>
+<pre><code>domain/   pure Kotlin — streaks, journey rules, models (unit tested)
+data/     DataStore repositories, prompt pack loading, photo storage
+backup/   Drive client, archive format, the periodic worker
+ai/       Gemini Nano tip generation
+ui/       Compose screens, one package per screen</code></pre>
+  </div>
+
+  <p><code>domain/</code> has no Android dependencies at all, which is precisely why the rules that matter — streak maths, reveal logic, back-filling — are covered by fast JVM tests rather than instrumented ones.</p>
+
+  <p>Photo storage is the exception and gets instrumented tests, because the bug they guard against lived in <code>BitmapFactory</code>'s bounds-decoding contract, which JVM stubs do not reproduce. That is the honest rule for instrumentation: use it where the platform's real behaviour <em>is</em> the thing under test, and not as a default.</p>
+
+  <h2>Where it stands</h2>
+
+  <p>Day 1 was 2 August 2026, so the journey is barely underway. The most recent work has been backup — moving off Auto Backup, hiding the files in <code>appDataFolder</code>, making it run unattended, and fixing a restore that was deleting sketches instead of restoring them, which is exactly the bug you want to find before anyone else is running the app.</p>
+
+  <div class="callout warn">
+    <b>Not published yet.</b> The repo has a remote configured at <code>shivam1410/sketchseed</code>, but nothing has been pushed and the GitHub repo does not exist. This page is written from the source.
+  </div>
+
+  <div class="next-links">
+    <a href="/projects/activity-hub.html">Activity Hub →</a>
+    <a href="/projects/local-expenses.html">Local Expenses →</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -93,6 +93,12 @@
       "keywords": ["React Native", "Expo", "SQLite", "Gemini Nano", "Nearby Connections"]
     },
     {
+      "name": "Sketch Seed",
+      "description": "A 100-day drawing habit app for Android whose schedule is arithmetic on a date, so every install shares the same daily prompt with no server, no accounts and no sync.",
+      "url": "https://shivam1410.github.io/projects/sketch-seed.html",
+      "keywords": ["Kotlin", "Jetpack Compose", "Material 3", "DataStore", "Gemini Nano"]
+    },
+    {
       "name": "books",
       "description": "An open PDF database — the most-starred thing I have published (151 stars).",
       "url": "https://github.com/shivam1410/books"
