@@ -146,8 +146,8 @@ window.SITE_INDEX = [
     title: 'Sketch Seed',
     where: 'projects.json',
     url: '/projects/sketch-seed.html',
-    tags: ['project', 'android', 'kotlin', 'compose', 'habit', 'drawing', 'sketch', 'gemini nano', 'material 3'],
-    text: 'A 100-day drawing habit app for Android that never asks what you want to draw, because deciding is the part that kills the habit. One prompt a day, revealed only when you open the app. Day 1 is the day you install, recorded per install on first launch, so whoever starts and whenever they start begins at Apple — no server, no accounts, no sync. Kotlin, Jetpack Compose, Material 3, DataStore, Gemini Nano. Prompts ramp from Apple to Self Portrait ordered by skill rather than subject.'
+    tags: ['project', 'android', 'kotlin', 'compose', 'habit', 'drawing', 'sketch', 'gemini nano', 'material 3', 'open source', 'sketchseed', 'github'],
+    text: 'A 100-day drawing habit app for Android that never asks what you want to draw, because deciding is the part that kills the habit. One prompt a day, revealed only when you open the app. Day 1 is the day you install, recorded per install on first launch, so whoever starts and whenever they start begins at Apple — no server, no accounts, no sync. Kotlin, Jetpack Compose, Material 3, DataStore, Gemini Nano. Prompts ramp from Apple to Self Portrait ordered by skill rather than subject. Open source at github.com/shivam1410/sketchseed, tagged v1.0 — clone it, change prompts.json, and you have your own hundred days of something else.'
   },
   {
     title: 'Sketch Seed — three counters that are not the same',
