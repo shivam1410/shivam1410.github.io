@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>AI Feed — a static site with a nightly LLM pipeline behind it</title>
 <meta name="description" content="A research reader with no backend and no build step. A nightly job pulls seven AI and science sources, has an LLM categorise and score every item, writes JSON and Markdown, and git-pushes. GitHub Pages serves the rest.">
 <meta name="author" content="Shivam Garg">
@@ -189,6 +190,6 @@ Browser         → downloads static JSON, filters client-side
 <script src="/assets/search-index.js"></script>
 <script src="/assets/site.js"></script>
 <script data-goatcounter="https://shivam1410.goatcounter.com/count"
-        async src="https://gc.zgo.at/count.js"></script>
+        async src="/assets/vendor/count.js"></script>
 </body>
 </html>

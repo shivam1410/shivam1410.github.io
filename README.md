@@ -23,6 +23,7 @@ assets/
   print-resume.js               builds the print résumé from resume.json
   search-index.js               the ⌘K search corpus — hand-maintained
   icon.svg                      favicon
+  vendor/count.js               GoatCounter, vendored (no third-party JS)
 
 projects/
   activity-hub.html             write-up: on-device LLM activity tracker
@@ -50,18 +51,77 @@ than `file://`.
 ## Analytics
 
 [GoatCounter](https://www.goatcounter.com/) — no cookies, no personal data,
-skips localhost, GDPR-clean. One script tag per page pointing at
-`https://shivam1410.goatcounter.com/count`; dashboard at the same host.
+skips localhost, GDPR-clean. Dashboard at
+`https://shivam1410.goatcounter.com`.
 
-> **Setup:** the site code must be registered once at
-> [goatcounter.com/signup](https://www.goatcounter.com/signup) as
-> **`shivam1410`**. Until then the count request 404s harmlessly — no
-> broken UI, just no data.
+The full payload it sends is path, title, referrer, screen **width**, and
+query string. No IP, no user-agent, no cookie, no identifier. It touches
+`localStorage` for exactly one key, `skipgc`, which is the per-browser
+opt-out you set by loading any page with `#toggle-goatcounter`.
+
+**`count.js` is vendored, not loaded from their CDN.** `assets/vendor/count.js`
+is a byte-for-byte copy of `https://gc.zgo.at/count.js`, so the site executes
+zero third-party JavaScript — what remains is a data request to GoatCounter,
+which can return data but cannot run code. The tradeoff is that upstream fixes
+are not picked up automatically.
+
+| | |
+|---|---|
+| Vendored | 2026-08-03, 9213 bytes, ISC |
+| sha256 | `792b7abd26c1fb6ae62906833e09a301251e2641816e69e4f95aba518f3fe3f0` |
+
+To re-sync, and to see whether upstream actually changed:
+
+```bash
+curl -sS https://gc.zgo.at/count.js -o assets/vendor/count.js
+shasum -a 256 assets/vendor/count.js   # compare against the row above
+```
 
 The previous komarev `ghpvc` badge was removed: it counts *GitHub profile*
 views keyed by username, so hosting it here mixed profile visits and site
 hits into one meaningless number, and leaked every visitor's IP to a third
 party for the privilege.
+
+## Content-Security-Policy
+
+Every page carries a strict CSP as a `<meta http-equiv>` — GitHub Pages
+cannot set response headers, so meta is the only option.
+
+```
+default-src 'none';
+script-src  'self' 'sha256-…';   ← the inline theme bootstrap, by hash
+style-src   'self' https://fonts.googleapis.com;
+font-src    https://fonts.gstatic.com;
+img-src     'self' data: https://shivam1410.goatcounter.com;
+connect-src 'self' https://shivam1410.goatcounter.com;
+manifest-src 'self';
+base-uri 'none'; form-action 'none'; object-src 'none';
+```
+
+`default-src 'none'` denies everything not listed. There is no
+`'unsafe-inline'` for scripts: the pre-paint theme bootstrap is allowed by
+SHA-256 hash instead, and inline event handlers were removed so that stays
+true (the print button binds via `addEventListener` in `site.js`).
+
+> **If you edit an inline `<script>`, its hash changes and the browser will
+> silently refuse to run it** — the page renders unstyled-dark with no theme.
+> Recompute and update the `content=` in that page's meta tag:
+>
+> ```bash
+> python3 - <<'EOF'
+> import re,hashlib,base64
+> s=open('index.html').read()
+> b=re.search(r'<script>(.*?)</script>',s,re.S).group(1)
+> print('sha256-'+base64.b64encode(hashlib.sha256(b.encode()).digest()).decode())
+> EOF
+> ```
+>
+> The five article pages share one identical bootstrap, so they share a hash;
+> `index.html` has its own because it also sets `theme-color`.
+
+`connect-src 'self'` is what lets `print-resume.js` fetch `resume.json`.
+`frame-ancestors` is absent because it is ignored in meta form; it would need
+real headers, which Pages does not offer.
 
 ## Themes
 

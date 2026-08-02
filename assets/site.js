@@ -155,6 +155,14 @@
   }
 
   /* ── scroll progress + back to top ─────────────────────── */
+  /* Print button. Bound here rather than via an inline onclick so the
+     Content-Security-Policy can forbid inline handlers outright. */
+  var printBtn = document.getElementById('print-btn');
+  if (printBtn) printBtn.addEventListener('click', function () {
+    if (window.printResume) window.printResume();
+    else window.print();
+  });
+
   var progress = document.getElementById('progress');
   var topBtn = document.getElementById('top-btn');
   function onScroll() {

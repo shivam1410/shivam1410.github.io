@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Activity Hub — reconstructing a day from the signals a phone already leaks</title>
 <meta name="description" content="An offline-first Android app that rebuilds your day from notifications, call logs, app usage, geofences and Health Connect — and answers questions about it with a language model running on the phone.">
 <meta name="author" content="Shivam Garg">
@@ -280,6 +281,6 @@ other client  ──┘       └─ InferenceService  (foreground, bound)
 <script src="/assets/search-index.js"></script>
 <script src="/assets/site.js"></script>
 <script data-goatcounter="https://shivam1410.goatcounter.com/count"
-        async src="https://gc.zgo.at/count.js"></script>
+        async src="/assets/vendor/count.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jWQpkW3NIPl0EdreJRavXI/7zHo7eEIFQiR39KJOdtQ='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Shivam Garg — SDE 3 at HighLevel | Backend &amp; Platform Engineer</title>
 <meta name="description" content="Shivam Garg — backend engineer with 5+ years on high-volume Node.js systems, currently SDE 3 at HighLevel. Previously ConveGenius, FanClash and DLT Labs. Projects, writing and resume.">
 <meta name="author" content="Shivam Garg">
@@ -81,7 +82,7 @@
       <button class="dot r" type="button" id="dot-close" title="Close" aria-label="Close (try me)"></button><button class="dot y" type="button" id="dot-minimize" title="Minimize" aria-label="Minimize" aria-pressed="false"></button><button class="dot g" type="button" id="dot-fullscreen" title="Fullscreen" aria-label="Toggle fullscreen" aria-pressed="false"></button>
       <span class="term-title">shivam@matrix — zsh</span>
       <span class="last-commit" title="Last update to this site">updated Aug 2026</span>
-      <button class="print-btn" type="button" onclick="window.printResume ? window.printResume() : window.print()">./print-resume.sh</button>
+      <button class="print-btn" type="button" id="print-btn">./print-resume.sh</button>
       <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
     </div>
     <div class="term-body">
@@ -422,6 +423,6 @@ Ajay Kumar Garg Engineering College · 2016 – 2020
 <!-- GoatCounter: no cookies, no personal data, skips localhost. Dashboard at
      https://shivam1410.goatcounter.com/ — see README for setup. -->
 <script data-goatcounter="https://shivam1410.goatcounter.com/count"
-        async src="https://gc.zgo.at/count.js"></script>
+        async src="/assets/vendor/count.js"></script>
 </body>
 </html>
