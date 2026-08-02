@@ -2,29 +2,67 @@
   "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
   "basics": {
     "name": "Shivam Garg",
-    "label": "Software Engineer — Backend & Platform",
+    "label": "SDE 3 — Backend & Platform",
     "email": "gargshivam482@gmail.com",
     "url": "https://shivam1410.github.io/",
-    "summary": "Software engineer working on backend and platform systems at GoHighLevel — Node.js and TypeScript services, event-driven pipelines, and the operational glue that keeps them honest in production. Side projects in offline-first mobile and on-device inference.",
+    "summary": "Backend engineer with 5+ years on high-volume Node.js systems, currently SDE 3 at HighLevel. Previously built a microservice platform serving ~200k users at ConveGenius, including an EC2/SQS pipeline sustaining 10M messages a day into a state government database. Side projects in offline-first mobile and on-device inference.",
     "location": { "countryCode": "IN", "region": "India" },
     "profiles": [
       { "network": "GitHub", "username": "shivam1410", "url": "https://github.com/shivam1410" },
       { "network": "LinkedIn", "username": "shivam1410", "url": "https://www.linkedin.com/in/shivam1410/" },
-      { "network": "Medium", "username": "shivam1410", "url": "https://medium.com/@shivam1410" },
+      { "network": "Medium", "username": "shivam1410", "url": "https://shivam1410.medium.com/" },
       { "network": "Instagram", "username": "shhi_va_m", "url": "https://www.instagram.com/shhi_va_m" }
     ]
   },
   "work": [
     {
-      "name": "GoHighLevel",
-      "position": "Software Engineer",
+      "name": "HighLevel",
+      "position": "SDE 2 → SDE 3",
       "location": "Remote, India",
-      "summary": "Backend and platform engineering on a multi-tenant SaaS platform.",
+      "startDate": "2024-05",
+      "summary": "Backend and platform engineering on a multi-tenant SaaS platform. Promoted to SDE 3 in July 2025.",
       "highlights": [
-        "Build and operate NestJS/Node.js APIs, async workers and event-driven pipelines on GCP and Kubernetes.",
+        "Build and operate Node.js/NestJS APIs, async workers and event-driven pipelines on GCP and Kubernetes.",
         "Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub.",
         "Structured logging, tracing and dashboards that shorten incident diagnosis.",
         "Design and code review with a bias toward small, reversible changes and behaviour-first tests."
+      ]
+    },
+    {
+      "name": "ConveGenius",
+      "position": "Senior Software Engineer",
+      "location": "Noida, India",
+      "startDate": "2022-08",
+      "endDate": "2024-04",
+      "highlights": [
+        "Designed the microservice platform architecture, recovering requirements from a legacy codebase, for a system serving ~200,000 users on Node.js and AWS.",
+        "Built a queue-based EC2 + SQS pipeline streaming real-time messages into the Gujarat government's database at up to 10 million entries per day.",
+        "Migrated ~12.7 million records and shipped the automated daily refresh that kept them current.",
+        "Engineered AI-based chatbots on Elastic Beanstalk, Lambda and SageMaker, plus a credit system for client onboarding."
+      ]
+    },
+    {
+      "name": "FanClash",
+      "position": "Software Development Engineer",
+      "location": "India",
+      "startDate": "2022-03",
+      "endDate": "2022-07",
+      "highlights": [
+        "Database and infrastructure optimisation across critical microservices — server load down more than 70%, infrastructure cost down 30%.",
+        "Integrated and owned a CleverTap-based customer lifecycle management service in Node.js, lifting user engagement by over 90%.",
+        "Built the virtual-currency rewards system used for customer acquisition."
+      ]
+    },
+    {
+      "name": "DLT Labs",
+      "position": "Software Development Engineer",
+      "location": "Noida, India",
+      "startDate": "2020-10",
+      "endDate": "2022-02",
+      "highlights": [
+        "Built an in-house data management tool in Node.js and Angular for creating, monitoring and analysing company metrics.",
+        "Designed and launched an engineering-metrics monitoring tool on Dash/Plotly.",
+        "Optimised database infrastructure and code structure for DL asset tracking, reducing critical-service latency by more than 90%."
       ]
     }
   ],
@@ -45,20 +83,67 @@
       "name": "gi-hub",
       "description": "Android APK hosting a single on-device LLM runtime, shared with other apps over a bound AIDL service — one model on disk, one RAM footprint, one KV cache.",
       "keywords": ["Android", "Kotlin", "AIDL", "JNI", "llama.cpp"]
+    },
+    {
+      "name": "books",
+      "description": "An open PDF database — the most-starred thing I have published (151 stars).",
+      "url": "https://github.com/shivam1410/books"
+    },
+    {
+      "name": "oneNotesApis",
+      "description": "Migrates notes from Google Keep to Microsoft OneNote over Microsoft's OAuth 2.0 authorization-code flow. Node.js only.",
+      "url": "https://github.com/shivam1410/oneNotesApis",
+      "keywords": ["Node.js", "OAuth 2.0", "OneNote API"]
+    },
+    {
+      "name": "Vedan",
+      "description": "A PDF manager built from scratch in Ionic — import, copy, move, delete and share, with dark mode.",
+      "url": "https://github.com/shivam1410/Vedan",
+      "keywords": ["Ionic", "Angular", "TypeScript"]
+    },
+    {
+      "name": "chrome-extension-bugger",
+      "description": "Chrome extension that surfaces labels and assignees for any GitHub repository's issues.",
+      "url": "https://github.com/shivam1410/chrome-extension-bugger",
+      "keywords": ["Chrome Extension", "GitHub API", "JavaScript"]
+    },
+    {
+      "name": "GitHub Issue Dashboard",
+      "description": "Issue-tracking dashboard built on Google Apps Script, the GitHub API and Google Sheets.",
+      "keywords": ["Apps Script", "GitHub API", "Google Sheets"]
     }
   ],
   "skills": [
-    { "name": "Languages", "keywords": ["TypeScript", "JavaScript", "Node.js", "Python", "C", "C++", "Bash"] },
+    { "name": "Languages", "keywords": ["JavaScript", "TypeScript", "Node.js", "Python", "C", "C++", "Bash"] },
     { "name": "Backend", "keywords": ["NestJS", "Express", "REST APIs", "Microservices", "Event-driven design", "Pub/Sub", "Multi-tenancy"] },
-    { "name": "Data", "keywords": ["MongoDB", "Firestore", "Redis", "ClickHouse", "PostgreSQL", "SQLite", "Elasticsearch"] },
-    { "name": "Platform", "keywords": ["Linux", "Docker", "Kubernetes", "GCP", "AWS", "Jenkins", "Terraform", "CI/CD"] },
-    { "name": "Frontend & Mobile", "keywords": ["Vue 3", "Angular", "React Native", "Expo", "Ionic"] },
+    { "name": "Data", "keywords": ["MongoDB", "Firestore", "DynamoDB", "Redis", "ClickHouse", "PostgreSQL", "SQLite", "Elasticsearch"] },
+    { "name": "AWS", "keywords": ["Lambda", "EC2", "SQS", "Elastic Beanstalk", "SageMaker", "DynamoDB"] },
+    { "name": "Platform", "keywords": ["Linux", "Docker", "Kubernetes", "GCP", "Jenkins", "Ansible", "Terraform", "CI/CD", "Artillery"] },
+    { "name": "Frontend & Mobile", "keywords": ["Angular", "Vue 3", "Ionic", "React Native", "Expo", "Dash/Plotly"] },
     { "name": "AI tooling", "keywords": ["llama.cpp", "GGUF quantisation", "Grammar-constrained decoding", "Claude CLI pipelines"] }
   ],
   "education": [
     {
+      "institution": "Ajay Kumar Garg Engineering College",
       "studyType": "B.Tech",
-      "area": "Computer Science & Engineering"
+      "area": "Computer Science & Engineering",
+      "startDate": "2016",
+      "endDate": "2020",
+      "score": "7.4/10"
     }
+  ],
+  "publications": [
+    { "name": "A friendly introduction to Dockerfile and Docker-compose", "publisher": "Medium", "releaseDate": "2021-05-19", "url": "https://shivam1410.medium.com/dockerfile-and-docker-compose-d1bff2de4bf3" },
+    { "name": "Something about Linux", "publisher": "Medium", "releaseDate": "2021-05-14", "url": "https://shivam1410.medium.com/something-about-linux-f712a3f91391" },
+    { "name": "Starting with Ansible", "publisher": "Medium", "releaseDate": "2021-05-12", "url": "https://shivam1410.medium.com/starting-with-ansible-8c1bf0e45879" },
+    { "name": "Starting with Docker-CLI", "publisher": "Medium", "releaseDate": "2021-05-08", "url": "https://shivam1410.medium.com/starting-with-docker-cli-34c55ce18136" },
+    { "name": "Starting with Docker", "publisher": "Medium", "releaseDate": "2021-04-16", "url": "https://shivam1410.medium.com/starting-with-docker-1575786654a3" },
+    { "name": "OAuth 2.0 to access Microsoft APIs", "publisher": "Medium", "releaseDate": "2021-04-01", "url": "https://shivam1410.medium.com/oauth-2-0-to-access-microsoft-apis-37995572581e" },
+    { "name": "OAuth 2.0 to access Google APIs", "publisher": "Medium", "releaseDate": "2021-03-04", "url": "https://shivam1410.medium.com/oauth-2-0-to-access-google-apis-7ddbcc0c8d82" },
+    { "name": "Host Angular App for Free?", "publisher": "FAUN", "releaseDate": "2019-08-11", "url": "https://faun.pub/host-angular-app-for-free-8a443d324cda" },
+    { "name": "Setting up JENKINS", "publisher": "FAUN", "releaseDate": "2019-07-28", "url": "https://faun.pub/setting-up-jenkins-8c5f15c95097" }
+  ],
+  "awards": [
+    { "title": "120+ problems solved on LeetCode" }
   ]
 }

@@ -6,15 +6,36 @@ window.SITE_INDEX = [
     title: 'Summary',
     where: 'readme.md',
     url: '/#summary',
-    tags: ['about', 'bio', 'intro', 'gohighlevel'],
-    text: 'Software engineer working on backend and platform systems at GoHighLevel — Node.js and TypeScript services, event-driven pipelines, and the operational glue that keeps them honest in production. Outside work I build things that shorten my own feedback loops: an offline-first activity tracker that runs a language model on my phone, and an AI research feed whose entire backend is a nightly cron job that commits static JSON. Bias: boring infrastructure, sharp tooling, and systems you can still reason about at 3am.'
+    tags: ['about', 'bio', 'intro', 'highlevel', 'gohighlevel'],
+    text: 'Backend engineer, 5+ years, currently SDE 3 at HighLevel. Most of that time on Node.js systems where the interesting problem was volume: a platform serving around 200k users, a queue pipeline pushing 10 million (1 crore) messages a day into a state government database, a 12.7 million (1.27 crore) record migration that had to keep refreshing itself daily, and infra work that cut server load 70% and cost 30%. Outside work I build things that shorten my own feedback loops. Bias: boring infrastructure, sharp tooling, and systems you can still reason about at 3am.'
   },
   {
-    title: 'Experience — GoHighLevel',
+    title: 'Experience — HighLevel (SDE 2 → SDE 3)',
     where: 'experience.log',
     url: '/#experience',
-    tags: ['work', 'job', 'role', 'nestjs', 'kubernetes', 'gcp'],
-    text: 'Software Engineer at GoHighLevel. Build and operate backend services on a multi-tenant SaaS platform — NestJS and Node.js APIs, async workers, and event-driven pipelines running on GCP and Kubernetes. Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub. Invest in structured logging, tracing and dashboards. Review designs and code with a bias toward small reversible changes and tests that assert behaviour.'
+    tags: ['work', 'job', 'current', 'nestjs', 'kubernetes', 'gcp', 'highlevel'],
+    text: 'May 2024 to present, remote from India. Build and operate backend services on a multi-tenant SaaS platform — Node.js and NestJS APIs, async workers, and event-driven pipelines on GCP and Kubernetes. Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub. Structured logging, tracing and dashboards. Promoted to SDE 3 in July 2025.'
+  },
+  {
+    title: 'Experience — ConveGenius (Senior Software Engineer)',
+    where: 'experience.log',
+    url: '/#experience',
+    tags: ['work', 'aws', 'sqs', 'ec2', 'lambda', 'sagemaker', 'microservices', 'convegenius'],
+    text: 'August 2022 to April 2024, Noida. Designed the platform microservice architecture, reverse-engineering requirements out of a legacy codebase, for a system serving roughly 200,000 users on Node.js and AWS. Built a queue-based pipeline on EC2 and SQS streaming real-time messages into the Gujarat government database at up to 10 million entries per day. Migrated approximately 12.7 million records with an automated daily refresh. Engineered AI-based chatbots on Elastic Beanstalk, Lambda and SageMaker plus a client onboarding credit system.'
+  },
+  {
+    title: 'Experience — FanClash (Software Development Engineer)',
+    where: 'experience.log',
+    url: '/#experience',
+    tags: ['work', 'optimisation', 'clevertap', 'cost', 'fanclash'],
+    text: 'March 2022 to July 2022. Database and infrastructure optimisation across critical microservices, cutting server load by more than 70% and infrastructure cost by 30%. Integrated and owned a CleverTap customer lifecycle management service in Node.js that lifted user engagement by over 90%. Built the virtual-currency rewards system used for customer acquisition.'
+  },
+  {
+    title: 'Experience — DLT Labs (Software Development Engineer)',
+    where: 'experience.log',
+    url: '/#experience',
+    tags: ['work', 'angular', 'dash', 'plotly', 'latency', 'dlt labs'],
+    text: 'October 2020 to February 2022, Noida. Built an in-house data management tool in Node.js and Angular for creating, monitoring and analysing company metrics. Designed and launched an engineering-metrics monitoring tool on Dash and Plotly. Optimised database infrastructure and code structure for DL asset tracking, reducing latency on critical services by more than 90%.'
   },
   {
     title: 'Activity Hub',
@@ -73,25 +94,32 @@ window.SITE_INDEX = [
     text: 'One Android app that hosts a single LLM runtime and lends it to every other app on the phone over a bound AIDL service — one model on disk, one 1.3 GB RAM footprint, one KV cache, many consumers. Kotlin, AIDL, JNI, llama.cpp and LiteRT-LM.'
   },
   {
+    title: 'Earlier open-source work',
+    where: 'projects.json',
+    url: '/#projects',
+    tags: ['oss', 'github', 'ionic', 'oauth', 'chrome extension', 'books'],
+    text: 'books — an open PDF database and my most-starred repo at 151 stars. oneNotesApis — migrating Google Keep into OneNote over Microsoft OAuth 2.0, Node.js only. Vedan — a PDF manager built from scratch in Ionic with dark mode. chrome-extension-bugger — surfaces labels and assignees on any GitHub repository issues page. avataaars-generator-angular — an Angular port of fangpenlin generator, 20 stars. ssshell — a Linux shell written in C. GitHub Issue Dashboard on Google Apps Script and Sheets.'
+  },
+  {
     title: 'Skills',
     where: 'skills.yaml',
     url: '/#skills',
     tags: ['stack', 'tech', 'tools'],
-    text: 'TypeScript, JavaScript, Node.js, Python, C and C++, Bash. NestJS, Express, REST APIs, microservices, event-driven design, Pub/Sub, multi-tenancy. MongoDB, Firestore, Redis, ClickHouse, PostgreSQL, SQLite, Elasticsearch. Linux, Docker, Kubernetes, GCP, AWS, Jenkins, Terraform, CI/CD. Vue 3, Angular, React Native, Expo, Ionic, HTML and CSS. llama.cpp, GGUF quantisation, grammar-constrained decoding, Claude CLI pipelines, prompt-to-SQL planners.'
+    text: 'JavaScript, TypeScript, Node.js, Python, C and C++, Bash. NestJS, Express, REST APIs, microservices, event-driven design, Pub/Sub, multi-tenancy. MongoDB, Firestore, DynamoDB, Redis, ClickHouse, PostgreSQL, SQLite, Elasticsearch. AWS: Lambda, EC2, SQS, Elastic Beanstalk, SageMaker. Linux, Docker, Kubernetes, GCP, Jenkins, Ansible, Terraform, CI/CD, Artillery. Angular, Vue 3, Ionic, React Native, Expo, Dash and Plotly. llama.cpp, GGUF quantisation, grammar-constrained decoding, Claude CLI pipelines, prompt-to-SQL planners.'
   },
   {
-    title: 'Writing',
+    title: 'Writing — Medium and FAUN',
     where: 'writing.md',
     url: '/#writing',
-    tags: ['blog', 'posts', 'medium', 'articles'],
-    text: 'Write-ups on Activity Hub and AI Feed, plus longer-form posts on Node.js, Linux and whatever broke that week at medium.com/@shivam1410.'
+    tags: ['blog', 'posts', 'medium', 'faun', 'articles', 'docker', 'ansible', 'oauth', 'jenkins', 'linux'],
+    text: 'Nine published posts. A friendly introduction to Dockerfile and Docker-compose. Something about Linux — kernel, shell, terminal. Starting with Ansible. Starting with Docker-CLI. Starting with Docker. OAuth 2.0 to access Microsoft APIs — the OneNote migration. OAuth 2.0 to access Google APIs. Host Angular App for Free, in FAUN. Setting up JENKINS, in FAUN. Plus the Activity Hub and AI Feed write-ups on this site.'
   },
   {
     title: 'Education',
     where: 'education.txt',
     url: '/#education',
-    tags: ['degree', 'college', 'university'],
-    text: 'B.Tech, Computer Science and Engineering.'
+    tags: ['degree', 'college', 'university', 'akgec', 'leetcode'],
+    text: 'B.Tech in Computer Science and Engineering, 7.4 out of 10, from Ajay Kumar Garg Engineering College, 2016 to 2020. Also 120+ problems solved on LeetCode, 9 published articles on Medium and FAUN, and 31 public repos on GitHub.'
   },
   {
     title: 'Contact',

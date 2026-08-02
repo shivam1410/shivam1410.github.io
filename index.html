@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shivam Garg — Software Engineer, Backend &amp; Platform</title>
-<meta name="description" content="Shivam Garg — software engineer working on backend and platform systems at GoHighLevel. Node.js, TypeScript, Python, Linux, GCP. Projects, writing and resume.">
+<title>Shivam Garg — SDE 3 at HighLevel | Backend &amp; Platform Engineer</title>
+<meta name="description" content="Shivam Garg — backend engineer with 5+ years on high-volume Node.js systems, currently SDE 3 at HighLevel. Previously ConveGenius, FanClash and DLT Labs. Projects, writing and resume.">
 <meta name="author" content="Shivam Garg">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://shivam1410.github.io/">
@@ -15,11 +15,11 @@
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shivam1410.github.io/">
-<meta property="og:title" content="Shivam Garg — Software Engineer, Backend &amp; Platform">
-<meta property="og:description" content="Backend and platform engineering at GoHighLevel. Side projects in on-device AI, activity tracking and static-site LLM pipelines.">
+<meta property="og:title" content="Shivam Garg — SDE 3 at HighLevel | Backend &amp; Platform Engineer">
+<meta property="og:description" content="5+ years on high-volume Node.js systems. Side projects in on-device AI, activity tracking and static-site LLM pipelines.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Shivam Garg — Software Engineer, Backend &amp; Platform">
-<meta name="twitter:description" content="Backend and platform engineering at GoHighLevel. Side projects in on-device AI, activity tracking and static-site LLM pipelines.">
+<meta name="twitter:title" content="Shivam Garg — SDE 3 at HighLevel | Backend &amp; Platform Engineer">
+<meta name="twitter:description" content="5+ years on high-volume Node.js systems. Side projects in on-device AI, activity tracking and static-site LLM pipelines.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,13 +32,18 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Shivam Garg",
-  "jobTitle": "Software Engineer",
+  "jobTitle": "SDE 3",
   "url": "https://shivam1410.github.io/",
-  "worksFor": { "@type": "Organization", "name": "GoHighLevel" },
+  "worksFor": { "@type": "Organization", "name": "HighLevel" },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "Ajay Kumar Garg Engineering College"
+  },
   "knowsAbout": [
-    "Node.js", "TypeScript", "JavaScript", "Python", "C++", "Bash",
-    "Distributed Systems", "Microservices", "Linux", "Google Cloud Platform",
-    "Kubernetes", "MongoDB", "Redis", "Angular", "React Native", "On-device LLMs"
+    "Node.js", "JavaScript", "TypeScript", "Python", "C++", "Bash",
+    "Microservices", "Distributed Systems", "AWS", "Google Cloud Platform",
+    "Kubernetes", "Docker", "MongoDB", "Redis", "DynamoDB",
+    "Angular", "Ionic", "React Native", "On-device LLMs"
   ],
   "sameAs": [
     "https://github.com/shivam1410",
@@ -83,10 +88,10 @@
       <h1 class="name">Shivam Garg</h1>
       <div id="boot" data-lines='[
         {"t":"comment","text":"$ whoami"},
-        {"t":"out","text":"Software engineer — backend &amp; platform @ GoHighLevel"},
+        {"t":"out","text":"SDE 3 @ HighLevel — backend, platform, and the pipes in between"},
         {"t":"blank"},
         {"t":"comment","text":"$ cat interests.txt"},
-        {"t":"warn","text":"distributed systems · on-device LLMs · automating my own life"}
+        {"t":"warn","text":"scale · on-device LLMs · automating my own life"}
       ]'></div>
       <div class="contacts">
         <a href="mailto:gargshivam482@gmail.com" class="cta">✉ email me</a>
@@ -123,10 +128,14 @@
       <div class="term-body">
 <pre class="code" id="summary-body"><span class="k"># Summary</span>
 
-Software engineer working on backend and platform systems at
-<span class="md-bold">**GoHighLevel**</span> — Node.js and TypeScript services, event-driven
-pipelines, and the operational glue that keeps them honest in
-production.
+Backend engineer, <span class="md-bold">**5+ years**</span>, currently <span class="md-bold">**SDE 3 at HighLevel**</span>.
+
+Most of that time has been spent on Node.js systems where the
+interesting problem was volume: a platform serving <span class="metric">**~200k users**</span>,
+a queue pipeline pushing <span class="metric">**10M messages a day**</span> into a state
+government's database, a <span class="metric">**12.7M**</span> record migration that had to
+keep refreshing itself daily, and infra work that cut server load
+<span class="metric">**70%**</span> and cost <span class="metric">**30%**</span>.
 
 Outside work I build things that shorten my own feedback loops:
 an offline-first <span class="md-bold">**activity tracker**</span> that runs a language model
@@ -149,32 +158,54 @@ nightly cron job that commits static JSON.
       <div class="term-body" id="experience-body">
 
         <div class="commit">
-          <div class="commit-line1">commit gohighlevel--software-engineer</div>
-          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Present · Remote (India)</div>
-          <div class="commit-msg">Software Engineer — GoHighLevel</div>
+          <div class="commit-line1">commit highlevel--sde2-to-sde3</div>
+          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   May 2024 — Present · Remote (India)</div>
+          <div class="commit-msg">SDE 2 → SDE 3 — HighLevel</div>
           <ul class="diff">
-            <li>Build and operate backend services on a multi-tenant SaaS platform — NestJS/Node.js APIs, async workers, and event-driven pipelines running on GCP and Kubernetes.</li>
-            <li>Work across the data layer the platform leans on: MongoDB and Firestore for primary storage, Redis for caching, ClickHouse for analytical workloads, Pub/Sub for inter-service messaging.</li>
-            <li>Invest in the parts nobody demos — structured logging, tracing, and dashboards that turn a page at 3am into a five-minute fix instead of an hour of guessing.</li>
-            <li>Review designs and code with a bias toward small, reversible changes and tests that assert behaviour rather than implementation.</li>
+            <!-- TODO: swap in two or three concrete wins here — the system you own,
+                 the number that moved, the incident you designed away. The bullets
+                 below describe the role; the ones above at Convegenius show the
+                 shape that lands best. -->
+            <li>Build and operate backend services on a multi-tenant SaaS platform — Node.js and NestJS APIs, async workers, and event-driven pipelines on GCP and Kubernetes.</li>
+            <li>Work across the platform's data layer: MongoDB and Firestore for primary storage, Redis for caching, ClickHouse for analytical workloads, Pub/Sub for inter-service messaging.</li>
+            <li>Invest in the parts nobody demos — structured logging, tracing, and dashboards that turn a 3am page into a five-minute fix instead of an hour of guessing.</li>
+            <li>Promoted to <strong class="metric">SDE 3 in July 2025</strong>; review designs and code with a bias toward small, reversible changes and tests that assert behaviour over implementation.</li>
           </ul>
         </div>
-
-        <!-- ─────────────────────────────────────────────────────────────
-             TEMPLATE — copy this block for each earlier role and fill it in.
-             Keep the newest role at the top. Delete this comment when done.
 
         <div class="commit">
-          <div class="commit-line1">commit company-slug--role-slug</div>
-          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Mon YYYY — Mon YYYY · City, Country</div>
-          <div class="commit-msg">Role Title — Company</div>
+          <div class="commit-line1">commit convegenius--senior-software-engineer</div>
+          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Aug 2022 — Apr 2024 · Noida, India</div>
+          <div class="commit-msg">Senior Software Engineer — ConveGenius</div>
           <ul class="diff">
-            <li>What you built, what it ran on, and the <strong class="metric">number</strong> that made it matter.</li>
-            <li>A problem you owned end to end, and how you knew it was fixed.</li>
+            <li>Designed the platform's microservice architecture, reverse-engineering the requirements out of a legacy codebase, for a system serving roughly <strong class="metric">200,000 users</strong> on Node.js and AWS.</li>
+            <li>Built a queue-based pipeline on EC2 and SQS that streamed real-time messages from the product into the <strong>Gujarat government's</strong> database, sustaining up to <strong class="metric">10 million entries per day</strong>.</li>
+            <li>Migrated approximately <strong class="metric">12.7 million records</strong> and shipped the automated daily refresh that kept them current.</li>
+            <li>Engineered AI-based chatbots on Elastic Beanstalk, Lambda and SageMaker, plus the credit system used to onboard new clients.</li>
           </ul>
         </div>
 
-             ───────────────────────────────────────────────────────────── -->
+        <div class="commit">
+          <div class="commit-line1">commit fanclash--software-development-engineer</div>
+          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Mar 2022 — Jul 2022 · India</div>
+          <div class="commit-msg">Software Development Engineer — FanClash</div>
+          <ul class="diff">
+            <li>Ran database and infrastructure optimisation across critical microservices, cutting server load by more than <strong class="metric">70%</strong> and infrastructure cost by <strong class="metric">30%</strong>.</li>
+            <li>Integrated and owned a customer lifecycle management service on CleverTap in Node.js, lifting user engagement by over <strong class="metric">90%</strong>.</li>
+            <li>Built the virtual-currency rewards system used for customer acquisition, which measurably increased session time.</li>
+          </ul>
+        </div>
+
+        <div class="commit">
+          <div class="commit-line1">commit dlt-labs--software-development-engineer</div>
+          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Oct 2020 — Feb 2022 · Noida, India</div>
+          <div class="commit-msg">Software Development Engineer — DLT Labs</div>
+          <ul class="diff">
+            <li>Built an in-house data management tool in Node.js and Angular for creating, monitoring and analysing company metrics.</li>
+            <li>Designed and launched an engineering-metrics monitoring tool on Dash/Plotly.</li>
+            <li>Optimised the database infrastructure and code structure behind DL asset tracking, reducing latency on critical services by more than <strong class="metric">90%</strong>.</li>
+          </ul>
+        </div>
 
       </div>
     </div>
@@ -206,6 +237,18 @@ nightly cron job that commits static JSON.
     <span class="k">"status"</span>: <span class="s">"in progress"</span>,
     <span class="k">"stack"</span>: [<span class="s">"Android"</span>, <span class="s">"Kotlin"</span>, <span class="s">"AIDL"</span>, <span class="s">"JNI"</span>, <span class="s">"llama.cpp"</span>],
     <span class="k">"desc"</span>: <span class="s">"One Android app that hosts a single LLM runtime and lends it to every other app on the phone over a bound AIDL service — one model on disk, one <span class="metric">~1.3 GB</span> RAM footprint, one KV cache, many consumers. The piece that makes Activity Hub's <span class="s">Ask Anything</span> affordable."</span>
+  },
+  {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410/books" target="_blank" rel="noreferrer">books<span class="sr-only"> (opens in new tab)</span></a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"<span class="metric">151 ★</span> — my most-starred repo"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"plain files"</span>],
+    <span class="k">"desc"</span>: <span class="s">"An open PDF database. No framework, no site, no clever indexing — just a well-organised pile of books that turned out to be the most useful thing I have ever pushed."</span>
+  },
+  {
+    <span class="k">"name"</span>: <span class="s">"earlier things I still like"</span>,
+    <span class="k">"status"</span>: <span class="s">"archived · 2019–2022"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Node.js"</span>, <span class="s">"Ionic"</span>, <span class="s">"Angular"</span>, <span class="s">"Apps Script"</span>, <span class="s">"C"</span>],
+    <span class="k">"desc"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410/oneNotesApis" target="_blank" rel="noreferrer">oneNotesApis</a> — migrating Google Keep into OneNote over Microsoft's OAuth 2.0 code flow, Node.js only. <a class="proj-link" href="https://github.com/shivam1410/Vedan" target="_blank" rel="noreferrer">Vedan</a> — a PDF manager built from scratch in Ionic, dark mode included. <a class="proj-link" href="https://github.com/shivam1410/chrome-extension-bugger" target="_blank" rel="noreferrer">chrome-extension-bugger</a> — surfaces labels and assignees on any GitHub repo's issues page. <a class="proj-link" href="https://github.com/shivam1410/fangpenlin-avataaars-generator-angular" target="_blank" rel="noreferrer">avataaars-generator-angular</a> — an Angular port of fangpenlin's generator (<span class="metric">20 ★</span>). <a class="proj-link" href="https://github.com/shivam1410/ssshell" target="_blank" rel="noreferrer">ssshell</a> — a Linux shell in C, because everyone should write one once."</span>
   }
 ]</pre>
       </div>
@@ -220,7 +263,7 @@ nightly cron job that commits static JSON.
         <button class="copy-btn link-btn" type="button" data-link="writing" title="Copy link to this section">⛓ link</button>
       </div>
       <div class="term-body">
-<pre class="code" id="writing-body"><span class="k"># Write-ups</span>
+<pre class="code" id="writing-body"><span class="k">## Here</span>
 
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/activity-hub.html">Activity Hub — reconstructing a day from the signals a phone already leaks</a>
       <span class="c">On-device LLM, notification forensics, geofence debouncing, and why</span>
@@ -230,10 +273,19 @@ nightly cron job that commits static JSON.
       <span class="c">Moving all the intelligence to build time, so the runtime is</span>
       <span class="c">nothing but files on a CDN.</span>
 
-<span class="k"># Elsewhere</span>
+<span class="k">## On Medium</span> <span class="c"># @shivam1410 — mostly notes-to-self that got long</span>
 
-<span class="k">- [ ]</span> <a class="proj-link" href="https://medium.com/@shivam1410" target="_blank" rel="noreferrer">medium.com/@shivam1410<span class="sr-only"> (opens in new tab)</span></a>
-      <span class="c">Longer-form posts on Node.js, Linux and whatever broke that week.</span></pre>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/dockerfile-and-docker-compose-d1bff2de4bf3" target="_blank" rel="noreferrer">A friendly introduction to Dockerfile and Docker-compose<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· May 2021</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/something-about-linux-f712a3f91391" target="_blank" rel="noreferrer">Something about Linux<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· May 2021 — kernel, shell, terminal</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/starting-with-ansible-8c1bf0e45879" target="_blank" rel="noreferrer">Starting with Ansible<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· May 2021</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/starting-with-docker-cli-34c55ce18136" target="_blank" rel="noreferrer">Starting with Docker-CLI<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· May 2021</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/starting-with-docker-1575786654a3" target="_blank" rel="noreferrer">Starting with Docker<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· Apr 2021</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/oauth-2-0-to-access-microsoft-apis-37995572581e" target="_blank" rel="noreferrer">OAuth 2.0 to access Microsoft APIs<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· Apr 2021 — the OneNote migration</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://shivam1410.medium.com/oauth-2-0-to-access-google-apis-7ddbcc0c8d82" target="_blank" rel="noreferrer">OAuth 2.0 to access Google APIs<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· Mar 2021</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://faun.pub/host-angular-app-for-free-8a443d324cda" target="_blank" rel="noreferrer">Host Angular App for Free?<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· Aug 2019 — in FAUN</span>
+<span class="k">- [x]</span> <a class="proj-link" href="https://faun.pub/setting-up-jenkins-8c5f15c95097" target="_blank" rel="noreferrer">Setting up JENKINS<span class="sr-only"> (opens in new tab)</span></a> <span class="c">· Jul 2019 — in FAUN</span>
+
+<span class="c"># all of it: </span><a class="proj-link" href="https://shivam1410.medium.com/" target="_blank" rel="noreferrer">shivam1410.medium.com<span class="sr-only"> (opens in new tab)</span></a></pre>
       </div>
     </div>
   </section>
@@ -252,11 +304,14 @@ nightly cron job that commits static JSON.
   <span class="c"># services and the pipes between them</span>
 <div class="chips"><span class="chip">NestJS</span><span class="chip">Express</span><span class="chip">REST APIs</span><span class="chip">Microservices</span><span class="chip">Event-driven design</span><span class="chip">Pub/Sub</span><span class="chip">Multi-tenancy</span></div>
 <span class="k">data:</span>
-<div class="chips"><span class="chip">MongoDB</span><span class="chip">Firestore</span><span class="chip">Redis</span><span class="chip">ClickHouse</span><span class="chip">PostgreSQL</span><span class="chip">SQLite</span><span class="chip">Elasticsearch</span></div>
+<div class="chips"><span class="chip">MongoDB</span><span class="chip">Firestore</span><span class="chip">DynamoDB</span><span class="chip">Redis</span><span class="chip">ClickHouse</span><span class="chip">PostgreSQL</span><span class="chip">SQLite</span><span class="chip">Elasticsearch</span></div>
+<span class="k">aws:</span>
+  <span class="c"># four years of it, mostly in anger</span>
+<div class="chips"><span class="chip">Lambda</span><span class="chip">EC2</span><span class="chip">SQS</span><span class="chip">Elastic Beanstalk</span><span class="chip">SageMaker</span><span class="chip">DynamoDB</span></div>
 <span class="k">platform:</span>
-<div class="chips"><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Kubernetes</span><span class="chip">GCP</span><span class="chip">AWS</span><span class="chip">Jenkins</span><span class="chip">Terraform</span><span class="chip">CI/CD</span></div>
+<div class="chips"><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Kubernetes</span><span class="chip">GCP</span><span class="chip">Jenkins</span><span class="chip">Ansible</span><span class="chip">Terraform</span><span class="chip">CI/CD</span><span class="chip">Artillery</span></div>
 <span class="k">frontend_and_mobile:</span>
-<div class="chips"><span class="chip">Vue 3</span><span class="chip">Angular</span><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Ionic</span><span class="chip">HTML / CSS</span></div>
+<div class="chips"><span class="chip">Angular</span><span class="chip">Vue 3</span><span class="chip">Ionic</span><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Dash / Plotly</span><span class="chip">HTML / CSS</span></div>
 <span class="k">ai_tooling:</span>
   <span class="c"># mostly on-device, mostly at build time</span>
 <div class="chips"><span class="chip">llama.cpp</span><span class="chip">GGUF quantisation</span><span class="chip">Grammar-constrained decoding</span><span class="chip">Claude CLI pipelines</span><span class="chip">Prompt→SQL planners</span></div></pre>
@@ -272,11 +327,13 @@ nightly cron job that commits static JSON.
         <button class="copy-btn link-btn" type="button" data-link="education" title="Copy link to this section">⛓ link</button>
       </div>
       <div class="term-body">
-<pre class="code" id="education-body"><span class="md-bold">B.Tech, Computer Science &amp; Engineering</span>
-<span class="c"># TODO: institution · years · score — replace this line</span>
+<pre class="code" id="education-body"><span class="md-bold">B.Tech, Computer Science &amp; Engineering</span> — <span class="metric">7.4 / 10</span>
+Ajay Kumar Garg Engineering College · 2016 – 2020
 
-<span class="k"># Elsewhere</span>
-Open source and side projects: <a class="proj-link" href="https://github.com/shivam1410" target="_blank" rel="noreferrer">github.com/shivam1410<span class="sr-only"> (opens in new tab)</span></a></pre>
+<span class="k"># Also</span>
+<span class="k">- [x]</span> <span class="metric">120+</span> problems solved on LeetCode.
+<span class="k">- [x]</span> <span class="metric">9</span> published articles on Medium and FAUN — Docker, Linux, Ansible, OAuth 2.0.
+<span class="k">- [x]</span> <span class="metric">31</span> public repos on <a class="proj-link" href="https://github.com/shivam1410" target="_blank" rel="noreferrer">github.com/shivam1410<span class="sr-only"> (opens in new tab)</span></a>, the most-starred being a pile of PDFs.</pre>
       </div>
     </div>
   </section>
