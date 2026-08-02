@@ -94,7 +94,7 @@
     },
     {
       "name": "Sketch Seed",
-      "description": "A 100-day drawing habit app for Android whose schedule is arithmetic on a date, so every install shares the same daily prompt with no server, no accounts and no sync.",
+      "description": "A 100-day drawing habit app for Android that never asks what to draw. Day 1 is recorded per install, so every starter meets the beginner ramp — with no server, no accounts and no sync.",
       "url": "https://shivam1410.github.io/projects/sketch-seed.html",
       "keywords": ["Kotlin", "Jetpack Compose", "Material 3", "DataStore", "Gemini Nano"]
     },

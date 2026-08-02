@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sketch Seed — a 100-day drawing habit that never asks what to draw</title>
-<meta name="description" content="An Android app that gives you one drawing prompt a day for 100 days. The day number comes from the calendar, not your progress — so everyone on the same build sees the same prompt, with no server, no accounts and no sync.">
+<meta name="description" content="An Android app that gives you one drawing prompt a day for 100 days. Day 1 is the day you install, so every starter meets the beginner ramp — with no server, no accounts and no sync.">
 <meta name="author" content="Shivam Garg">
 <link rel="canonical" href="https://shivam1410.github.io/projects/sketch-seed.html">
 <link rel="manifest" href="/site.webmanifest">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shivam1410.github.io/projects/sketch-seed.html">
 <meta property="og:title" content="Sketch Seed — a 100-day drawing habit that never asks what to draw">
-<meta property="og:description" content="One prompt a day for 100 days, scheduled by arithmetic on a date. No server, no accounts, no sync.">
+<meta property="og:description" content="One prompt a day for 100 days. Day 1 is the day you install, so nobody joins late. No server, no accounts, no sync.">
 <meta name="twitter:card" content="summary">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,10 +51,10 @@
 
   <p class="kicker">project · android · habit design</p>
   <h1>Sketch Seed — a 100-day drawing habit that never asks what to draw</h1>
-  <p class="subtitle">One prompt a day, revealed only when you open the app. The schedule is arithmetic on a date, so everyone running the same build draws the same thing — with no server, no accounts and no sync.</p>
+  <p class="subtitle">One prompt a day, revealed only when you open the app. Day 1 is the day <em>you</em> install, so everyone starts at the beginning — with no server, no accounts and no sync.</p>
 
   <div class="meta">
-    <span>Aug 2026 · day 1 was 2 Aug</span>
+    <span>Aug 2026</span>
     <span>Kotlin · Jetpack Compose</span>
     <span>Material 3 · DataStore</span>
     <span>Gemini Nano</span>
@@ -84,16 +84,30 @@
   <p>One small mercy in the streak maths: having drawn yesterday but not yet today still counts as alive. The streak only dies once a full calendar day passes with nothing in it. An app that shows you a dead streak at 9am for a day you haven't had yet is just lying to make a point.</p>
 
   <div class="callout">
-    <b>The payoff:</b> separating those three fixes joining late for free. Install on day 40 and days 1–39 are all waiting, so you still get the beginner ramp instead of being dropped into <code>Bicycle Wheel</code> on your first evening.
+    <b>The payoff:</b> because completion is decoupled from the calendar, missed days simply stay open. Skip a week and those seven prompts are still sitting there to be drawn whenever — they just don't buy back the streak.
   </div>
 
-  <h2>A shared schedule with no server</h2>
+  <h2>The design I got wrong first</h2>
 
-  <p>Day N is the Nth day after a <code>startDate</code> baked into the prompt pack. That's the entire sync mechanism. Hand the APK to a friend and you are on the same prompt every day, automatically — streaks and completion stay personal to each phone, and only the schedule is shared. Change <code>startDate</code> and you fork the schedule for everyone on that build.</p>
+  <p>Originally day N was the Nth day after a <code>startDate</code> baked into the prompt pack. It was an elegant trick: no server, no accounts, no sync, no clock skew, nothing to run — and hand the APK to a friend and you'd be on the same prompt every day, automatically. The whole sync mechanism was arithmetic on a date.</p>
 
-  <p>It is the cheapest possible answer to "how do we all see the same thing today", and it costs nothing to run forever. No backend, no accounts, no clock skew, no outage.</p>
+  <p>It was also wrong, for a reason that only shows up in use. Install in month three and the app opens on <strong>day 60</strong>. The earlier days are technically still there to back-fill, but the app is pushing day-60 difficulty at you every morning, so in practice a late starter never meets the beginner ramp at all — and the ramp is the entire reason the pack is ordered by skill rather than subject. The cleverness was costing exactly the thing the product exists to deliver.</p>
 
-  <p>The corollary is that <strong>nothing ahead is readable</strong>. Days the calendar hasn't reached are locked and don't even carry their prompt text in memory, so the grid shows finished sketches, open days and padlocks — never a spoiler.</p>
+  <p>So day 1 is now recorded <strong>per install, on first launch</strong>. Whoever starts, whenever they start, starts at <code>Apple</code>. The pack's date survives only as a fallback for the moment before a personal one has been written.</p>
+
+  <p>The cost is real and worth stating plainly: <strong>the prompt order is shared, the schedule is not.</strong> Two people who install a month apart are never in step. That is a genuine loss — the "hand your friend the APK" property was lovely — and it is simply worth less than a beginner meeting <code>Apple</code> on their first evening instead of <code>Bicycle Wheel</code>.</p>
+
+  <p>Three details make the new anchor safe:</p>
+
+  <ul>
+    <li><strong>It is only ever written when nothing has been drawn yet.</strong> Moving the anchor under an in-flight journey would renumber history beneath the user.</li>
+    <li><strong>Reset re-anchors day 1 to today.</strong> Previously reset cleared the records but not the calendar, so resetting on day 40 left you on day 40 with 39 days to catch up — while the dialog promised "you will start again at Day 1". Now the promise is true.</li>
+    <li><strong>Backup archives carry the start date they were numbered against.</strong> Restoring records without it would renumber them against the receiving install's own day 1, so a backup of day 40 would reappear as day 3.</li>
+  </ul>
+
+  <p>Those last two are the tell that per-install anchoring is the harder design. A date baked into an asset file cannot drift; a date each install owns has to be defended everywhere it could move underneath the data.</p>
+
+  <p>One property survives untouched: <strong>nothing ahead is readable</strong>. Days you haven't reached are locked and don't even carry their prompt text in memory, so the grid shows finished sketches, open days and padlocks — never a spoiler.</p>
 
   <h2>The prompts are hand-written, on purpose</h2>
 
@@ -179,7 +193,9 @@ ui/       Compose screens, one package per screen</code></pre>
 
   <h2>Where it stands</h2>
 
-  <p>Day 1 was 2 August 2026, so the journey is barely underway. The most recent work has been backup — moving off Auto Backup, hiding the files in <code>appDataFolder</code>, making it run unattended, and fixing a restore that was deleting sketches instead of restoring them, which is exactly the bug you want to find before anyone else is running the app.</p>
+  <p>Barely underway — the pack was finished in August 2026 and I am a handful of days into my own hundred. Recent work has been the two things you only discover by using it: backup (off Auto Backup, into <code>appDataFolder</code>, running unattended, and a restore that was deleting sketches instead of restoring them) and the day-1 anchoring above.</p>
+
+  <p>Both were cases of a design that read well and behaved badly. That seems to be the tax on building something habit-shaped: the failure modes are all on a timescale of weeks, so no amount of staring at the code surfaces them — you have to be a user who missed a day, or joined late, or got a new phone.</p>
 
   <div class="callout warn">
     <b>Not published yet.</b> The repo has a remote configured at <code>shivam1410/sketchseed</code>, but nothing has been pushed and the GitHub repo does not exist. This page is written from the source.
