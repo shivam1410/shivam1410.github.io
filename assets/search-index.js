@@ -42,7 +42,21 @@ window.SITE_INDEX = [
     where: 'projects.json',
     url: '/projects/activity-hub.html',
     tags: ['project', 'android', 'react native', 'expo', 'llm', 'on-device', 'sqlite'],
-    text: 'An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. Ask it a question in plain English and a 1.5B model running on the phone plans a query, runs SQL against the local database, and answers. Nothing leaves the device. React Native, Expo, SQLite, Android native, llama.cpp, Qwen 2.5, Gemma.'
+    text: 'An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. Ask it a question in plain English and a language model running on the phone plans a query, runs SQL against the local database, and answers in about 12 seconds. Nothing leaves the device. React Native, Expo, SQLite, Android native, llama.cpp, Qwen 2.5, Gemma.'
+  },
+  {
+    title: 'Activity Hub — the quick-capture widget',
+    where: 'article',
+    url: '/projects/activity-hub.html',
+    tags: ['widget', 'home screen', 'quick capture', 'routing', 'ai', 'classification', 'offline', 'todoist', 'notion', 'toggl'],
+    text: 'A home-screen widget with one text field. Type anything and a router decides where it belongs: an activity on the local timeline, a Todoist task, an append to today note and Notion, or starting and stopping a running Toggl timer. Four-tier routing precedence — an explicit target from the widget landing selector, then a text prefix like todo: or cal: or start timer, then on-device AI classification, then deterministic keyword matching as the floor. Only the AI tier needs the model, so a capture can never silently fail because inference was unavailable; the model being missing degrades routing quality, not capture. The resolved destination is shown back rather than applied silently, and stays overridable. Two widget variants: one that asks, one that auto-routes and reports where it went.'
+  },
+  {
+    title: 'Activity Hub — integrations and backup',
+    where: 'article',
+    url: '/projects/activity-hub.html',
+    tags: ['notion', 'todoist', 'toggl', 'google calendar', 'backup', 'drive', 'export', 'transfer', 'offline', 'no backend', 'encryption'],
+    text: 'No server, no account, no sync service — SQLite on the phone is the source of truth and the app works fully offline. Confirmed data mirrors out to the tools that already own the job: notes and journal entries to Notion, to-dos to Todoist, activities and time blocks to Toggl, scheduled events to Google Calendar. Each is optional and off until you supply a token, and they are mirrors rather than storage, so nothing is lost if one goes away. Three independent recovery paths: Google Drive appDataFolder (hidden, app-private, with SHA-256 integrity metadata), local rolling copies plus uninstall-proof manual export through the Storage Access Framework, or direct device-to-device transfer over Nearby Connections with QR pairing. Only the API tokens in a backup are encrypted, under a passphrase — AES-256-GCM with a scrypt-derived key — so a forgotten passphrase costs you a few tokens, never your history.'
   },
   {
     title: 'Activity Hub — the WhatsApp call problem',
@@ -52,18 +66,18 @@ window.SITE_INDEX = [
     text: 'WhatsApp voice calls never appear in Android CallLog because they use the self-managed connection API. The only reliable signal a call ended is the notification being dismissed. A committed patch-package diff fills in the empty onNotificationRemoved stub so dismissal fires a HeadlessJS task, writing a CALL_ENDED row with an exact timestamp. A ranked chain of evidence falls back to timer text, app usage overlap, timestamp difference, then a five-minute default — and the UI says which level it landed on.'
   },
   {
-    title: 'Activity Hub — 70 seconds to 7',
+    title: 'gi-hub — 70 seconds to 7',
     where: 'article',
-    url: '/projects/activity-hub.html',
-    tags: ['performance', 'llama.cpp', 'litert', 'kleidiai', 'quantisation', 'vulkan', 'benchmark'],
-    text: 'Getting on-device inference from about seventy seconds to seven on a Pixel 7a. Q4_0 beats Q4_K_M on ARM but only with the right build flags. KleidiAI needs plus dotprod in the arch flag, not just ON, or ggml silently skips the accelerated kernels. Vulkan on a Mali-G710 is a bandwidth wash rather than a kernel win. The real jump came from swapping runtime and model: LiteRT-LM with Gemma 4 E2B-it on GPU.'
+    url: '/projects/gi-hub.html',
+    tags: ['performance', 'llama.cpp', 'litert', 'kleidiai', 'quantisation', 'vulkan', 'benchmark', 'q4_0', 'dotprod', 'i8mm', 'mtp'],
+    text: 'Getting on-device inference from about seventy seconds to seven on a Pixel 7a, in four phases. Q4_0 beats Q4_K_M on ARM but only with the right build flags — the K-quant formats lack the hand-tuned NEON and sdot kernels. KleidiAI needs plus dotprod in the arch flag, not just ON, or ggml string-matches ARCH_FLAGS and silently skips the accelerated kernel sources. Plus i8mm is a foot-gun on a big.LITTLE Tensor G2. Vulkan on a Mali-G710 is a bandwidth wash rather than a kernel win. Multi-token prediction only wins on GPU, never CPU. The real jump came from swapping runtime and model: LiteRT-LM with Gemma 4 E2B-it on GPU via OpenCL.'
   },
   {
     title: 'Activity Hub — Ask Anything pipeline',
     where: 'article',
     url: '/projects/activity-hub.html',
-    tags: ['llm', 'planner', 'sql', 'aidl', 'binder', 'gi-hub'],
-    text: 'Natural language questions run in three passes on the phone: a planner that returns JSON choosing a tool and a date range, plain TypeScript that turns the JSON into a parameterised SQL query, and a synthesis pass that turns rows into a sentence. The model never writes SQL. The runtime lives in a separate APK, gi-hub, hosting a single engine lent to consumer apps over a bound AIDL service — one model on disk, one 1.3 GB footprint, one KV cache.'
+    tags: ['llm', 'planner', 'sql', 'aidl', 'binder', 'gi-hub', 'latency'],
+    text: 'Natural language questions run in three passes on the phone: a planner that returns JSON choosing a tool and a date range, plain TypeScript that turns the JSON into a parameterised SQL query, and a synthesis pass that turns rows into a sentence. The model never writes SQL. Because it pays for a planner pass and a synthesis pass, the round trip is about twelve seconds end to end on a Pixel 7a. The runtime lives in a separate APK, gi-hub, hosting a single engine lent to consumer apps over a bound AIDL service — one model on disk, one 1.3 GB footprint, one KV cache.'
   },
   {
     title: 'AI Feed',

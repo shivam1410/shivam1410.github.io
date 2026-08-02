@@ -88,7 +88,77 @@
     </tbody>
   </table>
 
-  <p>All of it lands in a local SQLite database. There is no server. There is no account. The only network calls the app makes are the ones you explicitly wire up — Toggl, Calendar, an optional cloud backup.</p>
+  <p>All of it lands in a local SQLite database on the phone. There is no server, no account, and no sync service — the app works fully with the network off. Every outbound call is one you explicitly wired up yourself.</p>
+
+  <h2>Your data goes where you already keep things</h2>
+
+  <p>The app deliberately does not try to become your notes app, your task manager, or your timesheet. It has all three kinds of data, so it pushes each to the tool that already owns that job:</p>
+
+  <table class="data">
+    <thead><tr><th>What it captures</th><th>Where it lands</th></tr></thead>
+    <tbody>
+      <tr><td>Notes and journal entries</td><td><strong>Notion</strong></td></tr>
+      <tr><td>To-dos parsed out of captures</td><td><strong>Todoist</strong></td></tr>
+      <tr><td>Confirmed activities and time blocks</td><td><strong>Toggl</strong></td></tr>
+      <tr><td>Scheduled events</td><td><strong>Google Calendar</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p>Every one of these is optional and off until you supply a token. The local database stays the source of truth; the integrations are mirrors, not storage. If Notion is down, or you delete the integration tomorrow, nothing is lost — the timeline never depended on it.</p>
+
+  <h2>The widget: type anything, it works out where it goes</h2>
+
+  <p>Passive capture handles what the phone already knows. The other half is the thought you have while walking to the kitchen — and a tool you have to unlock, open and navigate loses that thought every time.</p>
+
+  <p>So there is a home-screen widget with one text field. You type <em>anything</em>, and a router decides which of five destinations it belongs to:</p>
+
+  <table class="data">
+    <thead><tr><th>Target</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td><code>calendar</code></td><td>Becomes an activity on the local timeline</td></tr>
+      <tr><td><code>todo</code></td><td>Becomes a Todoist task</td></tr>
+      <tr><td><code>note</code></td><td>Appended to today's note, and to Notion</td></tr>
+      <tr><td><code>toggl_start</code></td><td>Starts a running Toggl timer</td></tr>
+      <tr><td><code>toggl_stop</code></td><td>Stops the running timer</td></tr>
+    </tbody>
+  </table>
+
+  <p>The routing is a four-tier fallback, and the ordering is the whole point:</p>
+
+  <ol>
+    <li><strong>An explicit target</strong>, if you picked one from the widget's landing selector.</li>
+    <li><strong>A text prefix</strong> — <code>todo:</code>, <code>cal:</code>, <code>start timer</code>. Free, instant, deterministic.</li>
+    <li><strong>On-device AI classification</strong>, for plain unprefixed text.</li>
+    <li><strong>Keyword matching</strong>, as the floor.</li>
+  </ol>
+
+  <p>Only tier 3 needs the model. Every other tier is pure and offline-safe, which means <strong>a capture can never silently fail because AI was unavailable</strong> — the model missing, cold, or unloaded degrades the routing quality, not the capture. Whatever you typed always lands somewhere.</p>
+
+  <p>The resolved destination is shown back to you rather than applied silently, and it stays overridable — the classification is a proposal, exactly like every inferred activity in the timeline. There are two widget variants for this: one that always asks, and an auto one that just routes and tells you where it went.</p>
+
+  <div class="callout">
+    <b>The same shape, a third time:</b> ranked tiers of evidence, cheapest and most certain first, the model somewhere in the middle, and a deterministic floor underneath so the feature has no single point of failure. It showed up in call-end detection, in the Ask Anything planner, and here. Small models are only dependable when something duller is standing behind them.
+  </div>
+
+  <h2>Three ways out, and none of them are mandatory</h2>
+
+  <p>An offline-first app with no account has to take backup seriously, because there is no support team to restore your data from. So there are three independent recovery paths, and you can use any combination — including none.</p>
+
+  <h3>1 — Cloud, if you want it</h3>
+
+  <p>Backups go to <strong>Google Drive's <code>appDataFolder</code></strong>, a hidden app-private area that never appears in your Drive UI and is readable only by this app. The bundle is gzipped, and integrity metadata — SHA-256, timestamp, app version, record counts — rides along in the file's private properties so a restore can verify the payload before it decodes anything.</p>
+
+  <h3>2 — Entirely local, if you don't</h3>
+
+  <p>Two on-device paths that never touch the network. A <strong>rolling ring</strong> of the most recent bundles sits in the app's document directory as an automatic safety net — it survives restarts, but not an uninstall, since that wipes the sandbox. So there is also <strong>manual export and import</strong> through the Storage Access Framework, writing the bundle to a folder <em>you</em> pick. That one is uninstall-proof, because the file lives wherever you put it.</p>
+
+  <h3>3 — Straight to your next phone</h3>
+
+  <p>Device-to-device transfer over Google Nearby Connections, no cloud in the middle. The transport only exposes a text channel, so the bundle is gzipped, base64-encoded, chunked and reassembled with acknowledgement backpressure. Pairing is out-of-band: the receiving phone shows a QR containing a random session name and a secret the sender must present after connecting — proving it physically saw that screen. Nearby encrypts the channel, but encryption is not authorisation, and this is the piece that stops a stranger across the room from pulling your timeline.</p>
+
+  <div class="callout">
+    <b>One detail I'm glad I got right:</b> only the API tokens in a backup are encrypted, under a passphrase — AES-256-GCM with a scrypt-derived key. Everything else stays plaintext. Encrypting the whole bundle would mean a forgotten passphrase costs you your entire history; scoping it to the credentials means it costs you five minutes re-entering tokens. A wrong passphrase fails the GCM tag check and surfaces as a clear error rather than quietly returning garbage.
+  </div>
 
   <h2>The WhatsApp call problem</h2>
 
@@ -167,35 +237,17 @@ other client  ──┘       └─ InferenceService  (foreground, bound)
 
   <p>That runtime has since become its own project, with a second consumer app bound to it. <a href="/projects/gi-hub.html">The gi-hub write-up</a> covers the AIDL contract, the engine-swapping design, and the four ways Android actively resists sharing a model between processes.</p>
 
-  <h2>Making it fast: 70 seconds to 7</h2>
+  <h2>What it costs to ask</h2>
 
-  <p>The first working end-to-end run took about seventy seconds for a single planner prompt on a Pixel 7a. That is not a slow feature; that is a broken one. Getting it to seven took three phases and one dead end.</p>
+  <p>A question runs two passes — planner, then synthesis — so the round trip is roughly double a single inference: <strong>about twelve seconds end to end</strong> on a Pixel 7a. Slow for a search box. Perfectly fine for a question you ask your own diary.</p>
 
-  <table class="data">
-    <thead>
-      <tr><th>Phase</th><th>Engine</th><th>Model</th><th>Backend</th><th>Steady-state</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>1 — baseline</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_K_M</td><td>CPU, no flags</td><td>~70 s</td></tr>
-      <tr><td>2 — CPU tuned</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_0</td><td>CPU + KleidiAI + OpenMP</td><td>~30 s</td></tr>
-      <tr><td>3 — Vulkan</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_0</td><td>Mali-G710 / Vulkan</td><td>~18 s <em>(dead end)</em></td></tr>
-      <tr class="highlight"><td>4 — runtime swap</td><td>LiteRT-LM</td><td>Gemma 4 E2B-it</td><td>GPU (OpenCL) + MTP</td><td>~7 s</td></tr>
-    </tbody>
-  </table>
-
-  <p>Three findings from that stretch were genuinely non-obvious:</p>
-
-  <ul>
-    <li><strong>Q4_0 beats Q4_K_M on ARM</strong> — but only with the right build flags. The K-quant formats lack the hand-tuned NEON and <code>sdot</code> kernels that <code>Q4_0</code> has on arm64, so the "better" quantisation was running a generic dequantise-to-FP16 path.</li>
-    <li><strong>KleidiAI needs <code>+dotprod</code> in the arch flag, not just <code>=ON</code>.</strong> ggml's CMake string-matches <code>ARCH_FLAGS</code> and silently skips the accelerated kernel sources if the flag is absent — so you enable the accelerator, see no speedup, and conclude it does not help.</li>
-    <li><strong>Vulkan on a Mali-G710 is a bandwidth wash.</strong> The 18 s figure looks like progress but it is not a kernel-efficiency win; memory bandwidth is the ceiling and the GPU path does not raise it. Switching runtime <em>and</em> model was what actually moved the number.</li>
-  </ul>
-
-  <p>The full "Ask anything" round trip is roughly double the single-shot figure, because it pays for both a planner pass and a synthesis pass — about twelve seconds end to end. Slow for a search box. Perfectly fine for a question you ask your own diary.</p>
+  <p>That it is twelve seconds and not two minutes is entirely the runtime's doing. The first working version took about seventy seconds for the planner pass <em>alone</em>, and getting it to seven took three phases and one instructive dead end — a quantisation format that was slower despite being "better", a build flag whose absence silently disables the accelerator you just enabled, and a GPU backend that looked like progress and wasn't. That work belongs to gi-hub rather than to this app, so it lives there: <a href="/projects/gi-hub.html">70 seconds to 7 →</a>.</p>
 
   <h2>Where it stands</h2>
 
   <p>It runs on my phone every day. Calls, outings, sleep and app-usage capture are stable; notes, journalling, to-dos and home-screen widgets grew out of it because once you have a reliable local timeline, everything else wants to hang off it. The shared-inference APK is the piece still moving fastest.</p>
+
+  <p>The design constraint that paid off most was refusing to have a backend. It forced every feature to answer "what happens with no network?" up front, which is why the integrations are mirrors rather than storage, why there are three independent ways to get your data out, and why the language model runs on the phone. None of that was principle — it was just the only way to build it.</p>
 
   <div class="callout warn">
     <b>Not open source (yet).</b> The repo carries an uncomfortable amount of my actual life in its fixtures and test data. If you are building something adjacent and want the notification-patch details or the AIDL contract, <a href="mailto:gargshivam482@gmail.com">email me</a> — I am happy to share those pieces.
