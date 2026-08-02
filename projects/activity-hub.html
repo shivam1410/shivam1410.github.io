@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity Hub — reconstructing a day from the signals a phone already leaks</title>
+<meta name="description" content="An offline-first Android app that rebuilds your day from notifications, call logs, app usage, geofences and Health Connect — and answers questions about it with a language model running on the phone.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/activity-hub.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/activity-hub.html">
+<meta property="og:title" content="Activity Hub — reconstructing a day from the signals a phone already leaks">
+<meta property="og:description" content="On-device LLM, notification forensics, geofence debouncing, and why every inferred activity stays a draft until a human says otherwise.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · android · on-device inference</p>
+  <h1>Activity Hub — reconstructing a day from the signals a phone already leaks</h1>
+  <p class="subtitle">An offline-first tracker that builds your timeline out of notifications, call logs, app usage, geofences and health data — then lets you interrogate it with a language model that never leaves the device.</p>
+
+  <div class="meta">
+    <span>Aug 2026</span>
+    <span>React Native · Expo · SQLite</span>
+    <span>Android 15+ · Kotlin · AIDL</span>
+    <span>llama.cpp → LiteRT-LM</span>
+    <span>private repo</span>
+  </div>
+
+  <p>Every time-tracking tool I have tried makes the same bet: that I will remember to press start. I never do. By Friday the log is a work of fiction, and the honest answer to <em>"where did this week go?"</em> is that I have no idea.</p>
+
+  <p>So Activity Hub takes the opposite bet. It assumes I will never press anything, and instead reconstructs the day afterwards from signals the phone is already producing — then asks me to confirm.</p>
+
+  <h2>The core idea: nothing is a fact until you say so</h2>
+
+  <p>The app captures aggressively and commits nothing. Every inferred block of time lands in the timeline as a <strong>draft activity</strong>: a proposal with a start, an end, a guessed label, and a note about which signal produced it. Reviewing a day means swiping through a handful of drafts and correcting the two that are wrong, which takes about forty seconds. Confirmed activities can then sync onward — to Toggl, to Google Calendar, to a local backup.</p>
+
+  <p>That distinction turns out to be the whole design. Passive capture is a guessing game, and a guessing game that writes directly into your record of truth is worse than no tool at all. Keeping inference in a staging area means the system is allowed to be wrong, which in turn means it is allowed to be aggressive.</p>
+
+  <h2>What it listens to</h2>
+
+  <table class="data">
+    <thead>
+      <tr><th>Signal</th><th>Source</th><th>What it becomes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Notifications</td><td>Android NotificationListenerService</td><td>Call start/end, message bursts</td></tr>
+      <tr><td>Call log</td><td>CallLog.Calls</td><td>Cellular calls with exact duration</td></tr>
+      <tr><td>App usage</td><td>UsageStatsManager</td><td>Focus blocks, "what was I actually doing"</td></tr>
+      <tr><td>Location</td><td>Geofences around saved places</td><td>Outings — left home, arrived, came back</td></tr>
+      <tr><td>Health</td><td>Health Connect</td><td>Sleep windows, workouts, steps</td></tr>
+      <tr><td>Calendar</td><td>Google Calendar API</td><td>Scheduled meetings, written back after review</td></tr>
+    </tbody>
+  </table>
+
+  <p>All of it lands in a local SQLite database. There is no server. There is no account. The only network calls the app makes are the ones you explicitly wire up — Toggl, Calendar, an optional cloud backup.</p>
+
+  <h2>The WhatsApp call problem</h2>
+
+  <p>The most instructive bug in the project is also the smallest. WhatsApp voice calls do not appear in Android's call log at all — they use the self-managed connection API, so <code>CallLog.Calls</code> never sees them. The only reliable evidence that a WhatsApp call happened is the ongoing-call notification, and the only reliable evidence that it <em>ended</em> is that notification being dismissed.</p>
+
+  <p>The library I was using, <code>react-native-notification-listener</code>, ships <code>onNotificationRemoved</code> as an empty stub:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">RNAndroidNotificationListener.java — upstream</span></div>
+<pre><code>@Override
+public void onNotificationRemoved(StatusBarNotification sbn) {}</code></pre>
+  </div>
+
+  <p>So I patched it. A committed <code>patch-package</code> diff fills in the method to fire the same HeadlessJS task as an incoming notification, with one extra field in the intent — <code>removed: "true"</code>. The JS handler sees that flag, and for WhatsApp notifications writes a <code>CALL_ENDED</code> row into a buffer table carrying the exact dismissal timestamp.</p>
+
+  <p>When the draft builder later assembles a call activity, it looks for that marker first. If it finds one, the call gets a real end time. If it does not, it falls back down a chain of progressively worse guesses: a timer pattern parsed out of the notification text, then overlapping app-usage data, then a timestamp difference, then a flat five-minute default. Only in the fallback cases does the UI show the <em>"duration estimated — please adjust"</em> banner.</p>
+
+  <div class="callout">
+    <b>The general shape:</b> a ranked chain of evidence, each level explicitly worse than the one above it, and a UI that tells the truth about which level it landed on. Users forgive a wrong guess. They do not forgive a wrong guess presented as a measurement.
+  </div>
+
+  <h2>Geofences, and the tyranny of GPS drift</h2>
+
+  <p>Outing detection sounds trivial — draw a circle around home, log when you leave it. In practice a stationary phone wanders tens of metres, so a naive implementation invents a dozen phantom trips a day, most of them lasting eleven seconds.</p>
+
+  <p>Three constants absorb almost all of that:</p>
+
+  <table class="data">
+    <thead>
+      <tr><th>Constant</th><th>Testing</th><th>Production</th><th>What it buys</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GEOFENCE_RADIUS_METERS</code></td><td>3</td><td>50</td><td>Radius around a saved place</td></tr>
+      <tr><td><code>MIN_OUTING_MINUTES</code></td><td>0</td><td>10</td><td>Floor before a draft is worth creating</td></tr>
+      <tr><td><code>GEOFENCE_EXIT_DEBOUNCE_SECS</code></td><td>60</td><td>300–600</td><td>How long you must stay outside before it counts</td></tr>
+    </tbody>
+  </table>
+
+  <p>The testing column exists so I can walk five steps down the hallway and trigger the whole pipeline on a real device. The production column exists so that walking to the front door is not an outing. Shipping the testing values by accident is a rite of passage I have now performed twice.</p>
+
+  <h2>Ask Anything: a language model that lives on the phone</h2>
+
+  <p>Once the database is full of activities, the obvious next want is to ask questions of it in English. <em>How much did I sleep last week? What eats my mornings? Which day did I actually leave the house?</em></p>
+
+  <p>Shipping that to a hosted model was never an option — the whole point of the app is that a very intimate record of my life stays on one device. So the query pipeline runs locally, in three passes:</p>
+
+  <ol>
+    <li><strong>Planner.</strong> The model receives the question plus a catalogue of available tools and returns JSON: which tool, which date range, which grouping.</li>
+    <li><strong>SQL.</strong> Plain TypeScript turns that JSON into a parameterised query against the local database. The model never writes SQL, and never sees the whole schema.</li>
+    <li><strong>Synthesis.</strong> The rows come back and the model turns them into a sentence.</li>
+  </ol>
+
+  <p>That split matters more than the model choice. A 1.5B-parameter model asked to emit SQL directly is a liability; the same model asked to fill in four fields of a JSON object is reliable enough to ship. Keeping the model in the role of <em>classifier and narrator</em> rather than <em>query author</em> is what makes small-model inference usable.</p>
+
+  <h2>One runtime, many apps</h2>
+
+  <p>The first version loaded model weights inside Activity Hub. That works exactly until you want a second app to do the same thing — and then you are holding two copies of a gigabyte-plus model in RAM on a phone.</p>
+
+  <p>So the runtime moved out into its own APK, <code>gi-hub</code>, which hosts a single engine and lends it to consumers over a bound AIDL service:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">architecture</span></div>
+<pre><code>activity-hub  ──┐
+expense app   ──┼──►  gi-hub (APK)
+other client  ──┘       └─ InferenceService  (foreground, bound)
+                             ├─ IInferenceService   streaming + grammar
+                             ├─ ISimpleInference    init / generate / shutdown
+                             └─ engines: LiteRT-LM · llama.cpp
+
+                        one model on disk
+                        one ~1.3 GB RAM footprint
+                        one KV cache</code></pre>
+  </div>
+
+  <p>Activity Hub itself now contains no model code at all. It binds to the service, streams tokens back across the Binder boundary, and is otherwise ignorant of what is running on the other side. The AIDL surface and the Kotlin bridge are <em>generated</em> at build time by an Expo config plugin, which rewrites them into the <code>android/</code> tree on every prebuild — because <code>expo prebuild --clean</code> regenerates that directory wholesale and anything hand-edited there is already gone.</p>
+
+  <h2>Making it fast: 70 seconds to 7</h2>
+
+  <p>The first working end-to-end run took about seventy seconds for a single planner prompt on a Pixel 7a. That is not a slow feature; that is a broken one. Getting it to seven took three phases and one dead end.</p>
+
+  <table class="data">
+    <thead>
+      <tr><th>Phase</th><th>Engine</th><th>Model</th><th>Backend</th><th>Steady-state</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1 — baseline</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_K_M</td><td>CPU, no flags</td><td>~70 s</td></tr>
+      <tr><td>2 — CPU tuned</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_0</td><td>CPU + KleidiAI + OpenMP</td><td>~30 s</td></tr>
+      <tr><td>3 — Vulkan</td><td>llama.cpp</td><td>Qwen 2.5 1.5B Q4_0</td><td>Mali-G710 / Vulkan</td><td>~18 s <em>(dead end)</em></td></tr>
+      <tr class="highlight"><td>4 — runtime swap</td><td>LiteRT-LM</td><td>Gemma 4 E2B-it</td><td>GPU (OpenCL) + MTP</td><td>~7 s</td></tr>
+    </tbody>
+  </table>
+
+  <p>Three findings from that stretch were genuinely non-obvious:</p>
+
+  <ul>
+    <li><strong>Q4_0 beats Q4_K_M on ARM</strong> — but only with the right build flags. The K-quant formats lack the hand-tuned NEON and <code>sdot</code> kernels that <code>Q4_0</code> has on arm64, so the "better" quantisation was running a generic dequantise-to-FP16 path.</li>
+    <li><strong>KleidiAI needs <code>+dotprod</code> in the arch flag, not just <code>=ON</code>.</strong> ggml's CMake string-matches <code>ARCH_FLAGS</code> and silently skips the accelerated kernel sources if the flag is absent — so you enable the accelerator, see no speedup, and conclude it does not help.</li>
+    <li><strong>Vulkan on a Mali-G710 is a bandwidth wash.</strong> The 18 s figure looks like progress but it is not a kernel-efficiency win; memory bandwidth is the ceiling and the GPU path does not raise it. Switching runtime <em>and</em> model was what actually moved the number.</li>
+  </ul>
+
+  <p>The full "Ask anything" round trip is roughly double the single-shot figure, because it pays for both a planner pass and a synthesis pass — about twelve seconds end to end. Slow for a search box. Perfectly fine for a question you ask your own diary.</p>
+
+  <h2>Where it stands</h2>
+
+  <p>It runs on my phone every day. Calls, outings, sleep and app-usage capture are stable; notes, journalling, to-dos and home-screen widgets grew out of it because once you have a reliable local timeline, everything else wants to hang off it. The shared-inference APK is the piece still moving fastest.</p>
+
+  <div class="callout warn">
+    <b>Not open source (yet).</b> The repo carries an uncomfortable amount of my actual life in its fixtures and test data. If you are building something adjacent and want the notification-patch details or the AIDL contract, <a href="mailto:gargshivam482@gmail.com">email me</a> — I am happy to share those pieces.
+  </div>
+
+  <div class="next-links">
+    <a href="/projects/ai-feed.html">Next: AI Feed →</a>
+    <a href="/">← back to index</a>
+    <a href="mailto:gargshivam482@gmail.com">✉ talk to me about this</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+</body>
+</html>

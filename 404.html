@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>404 — Shivam Garg</title>
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #000401; color: #a8ffa0; padding: 20px;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-shadow: 0 0 2px rgba(57,255,20,.3);
+  }
+  .term {
+    width: 100%; max-width: 560px;
+    background: #030b05; border: 1px solid #0f3f1d; border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.6); overflow: hidden;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px; background: #04120a; border-bottom: 1px solid #0f3f1d;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block }
+  .r { background: #ff5f56 } .y { background: #ffbd2e } .g { background: #27c93f }
+  .title { margin-left: 8px; color: #2f9c48; font-size: .78rem }
+  .body { padding: 24px 26px; font-size: .92rem; line-height: 1.75 }
+  .prompt { color: #1f7a30 }
+  .err { color: #ff4d4d }
+  a { color: #39ff14; text-decoration: none; border-bottom: 1px solid #1f9c3d }
+  a:hover { color: #fff }
+  .cursor {
+    display: inline-block; width: 8px; height: 1em; background: #39ff14;
+    vertical-align: text-bottom; animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none } }
+</style>
+</head>
+<body>
+  <div class="term">
+    <div class="term-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title">shivam@matrix — zsh</span>
+    </div>
+    <div class="body">
+      <div><span class="prompt">$</span> cd ./requested-page</div>
+      <div class="err">zsh: no such file or directory</div>
+      <div>&nbsp;</div>
+      <div><span class="prompt">$</span> cd ~ &amp;&amp; ls</div>
+      <div>Nothing here — but <a href="/">the index</a> is one directory up.<span class="cursor"></span></div>
+    </div>
+  </div>
+</body>
+</html>

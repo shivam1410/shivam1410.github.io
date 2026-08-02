@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Shivam Garg",
+    "label": "Software Engineer — Backend & Platform",
+    "email": "gargshivam482@gmail.com",
+    "url": "https://shivam1410.github.io/",
+    "summary": "Software engineer working on backend and platform systems at GoHighLevel — Node.js and TypeScript services, event-driven pipelines, and the operational glue that keeps them honest in production. Side projects in offline-first mobile and on-device inference.",
+    "location": { "countryCode": "IN", "region": "India" },
+    "profiles": [
+      { "network": "GitHub", "username": "shivam1410", "url": "https://github.com/shivam1410" },
+      { "network": "LinkedIn", "username": "shivam1410", "url": "https://www.linkedin.com/in/shivam1410/" },
+      { "network": "Medium", "username": "shivam1410", "url": "https://medium.com/@shivam1410" },
+      { "network": "Instagram", "username": "shhi_va_m", "url": "https://www.instagram.com/shhi_va_m" }
+    ]
+  },
+  "work": [
+    {
+      "name": "GoHighLevel",
+      "position": "Software Engineer",
+      "location": "Remote, India",
+      "summary": "Backend and platform engineering on a multi-tenant SaaS platform.",
+      "highlights": [
+        "Build and operate NestJS/Node.js APIs, async workers and event-driven pipelines on GCP and Kubernetes.",
+        "Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub.",
+        "Structured logging, tracing and dashboards that shorten incident diagnosis.",
+        "Design and code review with a bias toward small, reversible changes and behaviour-first tests."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Activity Hub",
+      "description": "Offline-first Android app that reconstructs a day from notifications, call logs, app usage, geofences and Health Connect, then answers questions about it using a language model running on the device.",
+      "url": "https://shivam1410.github.io/projects/activity-hub.html",
+      "keywords": ["React Native", "Expo", "SQLite", "Android", "Kotlin", "AIDL", "llama.cpp", "LiteRT-LM"]
+    },
+    {
+      "name": "AI Feed",
+      "description": "Research reader with no backend and no build step. A nightly job categorises and scores seven AI/science sources with an LLM, commits static JSON and Markdown, and GitHub Pages serves it.",
+      "url": "https://shivam1410.github.io/projects/ai-feed.html",
+      "keywords": ["Python", "Claude CLI", "SQLite", "GitHub Pages", "static site"]
+    },
+    {
+      "name": "gi-hub",
+      "description": "Android APK hosting a single on-device LLM runtime, shared with other apps over a bound AIDL service — one model on disk, one RAM footprint, one KV cache.",
+      "keywords": ["Android", "Kotlin", "AIDL", "JNI", "llama.cpp"]
+    }
+  ],
+  "skills": [
+    { "name": "Languages", "keywords": ["TypeScript", "JavaScript", "Node.js", "Python", "C", "C++", "Bash"] },
+    { "name": "Backend", "keywords": ["NestJS", "Express", "REST APIs", "Microservices", "Event-driven design", "Pub/Sub", "Multi-tenancy"] },
+    { "name": "Data", "keywords": ["MongoDB", "Firestore", "Redis", "ClickHouse", "PostgreSQL", "SQLite", "Elasticsearch"] },
+    { "name": "Platform", "keywords": ["Linux", "Docker", "Kubernetes", "GCP", "AWS", "Jenkins", "Terraform", "CI/CD"] },
+    { "name": "Frontend & Mobile", "keywords": ["Vue 3", "Angular", "React Native", "Expo", "Ionic"] },
+    { "name": "AI tooling", "keywords": ["llama.cpp", "GGUF quantisation", "Grammar-constrained decoding", "Claude CLI pipelines"] }
+  ],
+  "education": [
+    {
+      "studyType": "B.Tech",
+      "area": "Computer Science & Engineering"
+    }
+  ]
+}

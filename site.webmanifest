@@ -1,0 +1,13 @@
+{
+  "name": "Shivam Garg — Software Engineer",
+  "short_name": "Shivam Garg",
+  "description": "Terminal-styled portfolio and resume for Shivam Garg — backend and platform engineering, on-device AI side projects.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000401",
+  "theme_color": "#000401",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

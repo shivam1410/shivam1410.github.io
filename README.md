@@ -1,49 +1,81 @@
-<img src="https://media.giphy.com/media/MeJgB3yMMwIaHmKD4z/giphy.gif" width="300">
+# shivam1410.github.io
 
-I'm a Software Engineering/CS 🇮🇳, I code for fun and write scripts. <br/> <br/>
-[![linkedin badge](https://img.shields.io/badge/LinkedIn-shivam1410-%230177B5?style=flat&logo=linkedin)](https://www.linkedin.com/in/shivam1410)
-[![medium badge](https://img.shields.io/badge/Medium-shivam1410-%230177B5?style=flat&logo=medium)](https://medium.com/@shivam1410)
-[![Instagram badge](https://img.shields.io/badge/Instagram-@shhi_va_m-%23E4415F?style=flat&logo=instagram@logoColor=white)](https://www.instagram.com/shhi_va_m)
-![visitors](https://komarev.com/ghpvc/?username=shivam1410&style=flat)
-<!--![visitors](https://visitor-badge.laobi.icu/badge?page_id=shivam1410.visitor-badge)-->
+Terminal-styled personal site — resume, projects and write-ups.
+Live at **https://shivam1410.github.io/**
 
-- ⚡️ Technologies I work with: C/C++, BASH, Python, Web API, JavaScript, TypeScript, Angular, Ionic, CSS, HTML, Bootstrap and more...
-- 👨‍💻 All of my projects are available  [here](https://github.com/shivam1410?tab=repositories)
+Plain static HTML/CSS/JS. No framework, no build step, no dependencies.
+Push to `main` and GitHub Pages serves it.
 
-### My GitHub Top Languages 
-![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=shivam1410&hide=css,html&hide_border=true)
-### My GitHub stats
-![Github stats](https://github-readme-stats.vercel.app/api?username=shivam1410&show_icons=true&hide_border=true)
+## Layout
 
-### Check out my Blogs
-<a target="_blank" href="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/0"><img src="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/0" alt="Click Here"> 
-<a target="_blank" href="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/1"><img src="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/1" alt="Click Here"> 
-<a target="_blank" href="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/2"><img src="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/2" alt="Click Here"> 
-<a target="_blank" href="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/3"><img src="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/3" alt="Click Here"> 
-<a target="_blank" href="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/4"><img src="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/4" alt="Click Here"> 
-<a target="_blank" href="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/5"><img src="https://github-readme-medium-recent-article.vercel.app/medium/@shivam1410/5" alt="Click Here"> 
+```
+index.html                      the resume / portfolio page
+404.html                        terminal-flavoured not-found page
+resume.json                     machine-readable resume (JSON Resume schema)
+robots.txt · sitemap.xml · site.webmanifest
+.nojekyll                       serve files as-is, no Jekyll pass
 
-<!--
-**shivam1410/shivam1410** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+assets/
+  site.css                      themes + terminal chrome (shared)
+  article.css                   long-form layer for the write-ups
+  print.css                     print/PDF stylesheet (media="print")
+  site.js                       theme, ⌘K palette, rain, boot sequence
+  search-index.js               the ⌘K search corpus — hand-maintained
+  icon.svg                      favicon
 
-Here are some ideas to get you started:
+projects/
+  activity-hub.html             write-up: on-device LLM activity tracker
+  ai-feed.html                  write-up: static site + nightly LLM pipeline
+```
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Themes
 
-<!--
+Three, cycled with the button in the title bar and persisted to
+`localStorage`:
 
-![Shivam's Top skills](https://github-readme-stats.vercel.app/api/top-langs/?username=shivam1410&hide_border=true&theme=radical)
+| Theme | Notes |
+|---|---|
+| `matrix` | **default** — green on black, digital rain behind the content |
+| `dark` | muted GitHub-dark palette, rain off |
+| `light` | for printing and for people who like sunlight |
 
-![Shivam's Github stats](https://github-readme-stats.vercel.app/api?username=shivam1410&count_private=true&show_icons=true&hide_border=true&theme=radical)
+The rain canvas and every animation respect `prefers-reduced-motion`.
 
--->
+## Keyboard
 
+| Key | Does |
+|---|---|
+| `⌘K` / `Ctrl+K` | Search the whole site + run commands |
+| `/` | Same palette, focused on search |
+| `j` / `k` | Next / previous section |
+| `?` | Shortcut cheatsheet |
+| `⌘P` | Print / save as PDF |
+| `↑↑↓↓←→←→BA` | — |
 
+## Editing
+
+**Adding a role.** `index.html` → `#experience`. There is a commented
+`<div class="commit">` template in that section; copy it, fill it in,
+newest at the top.
+
+**Adding an article.** Copy either file in `projects/`, keep the same
+`<head>` block (both stylesheets, the theme bootstrap script, and the
+two scripts at the bottom), then add it to `sitemap.xml`.
+
+**Search.** `assets/search-index.js` is maintained by hand — a new
+section or article needs an entry there or `⌘K` will not find it. Each
+entry is `{ title, where, url, tags, text }`; `text` is what gets
+matched and snippet-highlighted, so keep it plain prose.
+
+**Commands.** The `⌘K` command list lives in the `commands` array in
+`assets/site.js`.
+
+## Local preview
+
+```bash
+python3 -m http.server 4000
+# http://localhost:4000
+```
+
+Root-relative paths (`/assets/…`) are used throughout, so open it via a
+server rather than `file://`.

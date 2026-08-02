@@ -1,0 +1,106 @@
+/* Print / save-as-PDF. Strips the terminal chrome and prints the content
+   as a plain document, so there is only one copy of the résumé text to
+   maintain instead of a parallel print-only markup tree. */
+
+@page { margin: 0.5in }
+
+html, body {
+  background: #fff !important;
+  color: #1a1a1a !important;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  font-size: 10.5px !important;
+  line-height: 1.45 !important;
+  text-shadow: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+#rain, #bgfx, #progress, #top-btn, .statusbar, .cmdk-overlay, .toast,
+nav.tabbar, .tabbar-wrap, .tabbar-spacer, .site-stats, .skip-link,
+.print-btn, .theme-btn, .copy-btn, .dot, .cursor, .topnav, .next-links {
+  display: none !important;
+}
+
+.wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important }
+
+.term {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 0 10px !important;
+  page-break-inside: auto;
+}
+.term::before { display: none !important }
+.term-body { padding: 0 !important }
+
+.term-bar {
+  background: none !important;
+  border: none !important;
+  border-bottom: 1.5px solid #0e6b45 !important;
+  padding: 0 0 3px !important;
+  margin: 14px 0 8px !important;
+}
+.term-title {
+  margin: 0 !important;
+  color: #0e6b45 !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.last-commit { display: none !important }
+
+section { opacity: 1 !important; transform: none !important; page-break-inside: avoid }
+
+.name { font-size: 26px !important; color: #0e6b45 !important; -webkit-text-fill-color: #0e6b45; animation: none !important }
+#boot { min-height: 0 !important; color: #555 !important; font-size: 10px !important; margin: 2px 0 6px }
+#boot .comment { display: none }
+
+.contacts { gap: 0 10px !important; margin-top: 4px !important }
+.contacts a {
+  border: none !important; padding: 0 !important;
+  color: #1a1a1a !important; font-size: 9.5px !important; font-weight: 600;
+}
+.contacts a::before { content: '' !important }
+.contacts a.cta { background: none !important; color: #1a1a1a !important }
+.link-icon, .sr-only { display: none !important }
+
+pre.code, .article p, .article li, .diff li, .commit-meta {
+  color: #1a1a1a !important;
+  white-space: pre-wrap !important;
+}
+pre.code { font-size: 9.5px !important; font-family: inherit !important }
+
+.k, .s, .c, .p, .md-bold { color: #1a1a1a !important }
+.c { color: #666 !important }
+.metric { color: #0e6b45 !important; font-weight: 800 !important }
+
+.commit { padding: 6px 0 !important; border-bottom: none !important; page-break-inside: avoid }
+.commit-line1 { display: none !important }
+.commit-msg { font-size: 11.5px !important; margin: 0 0 2px !important; color: #1a1a1a !important }
+.commit-meta { font-size: 9px !important; color: #555 !important }
+.diff li { font-size: 9.5px !important; margin-bottom: 2px !important }
+.diff li::before { color: #0e6b45 !important }
+
+.chips { gap: 0 !important; margin: 2px 0 6px !important; display: block !important }
+.chip {
+  background: none !important; border: none !important;
+  color: #333 !important; padding: 0 !important; font-size: 9.5px !important;
+}
+.chip::after { content: ' · '; color: #999 }
+.chip:last-child::after { content: '' }
+
+a { color: #1a1a1a !important; text-decoration: none !important }
+
+/* article pages */
+.article h1 { font-size: 20px !important; color: #0e6b45 !important }
+.article h2 { font-size: 13px !important; border-bottom: 1px solid #cfe3d8 !important; margin: 18px 0 6px !important }
+.article .term { border: 1px solid #ddd !important; page-break-inside: avoid }
+.article .term pre { font-size: 8.5px !important; padding: 8px !important }
+table.data { font-size: 8.5px !important; page-break-inside: avoid }
+table.data th { background: #eef6f1 !important; color: #0e6b45 !important }
+table.data th, table.data td { border-color: #cfe3d8 !important }
+.callout { border: 1px solid #ddd !important; border-left: 3px solid #0e6b45 !important; color: #333 !important }
+.kicker { color: #0e6b45 !important }
+.meta { border-bottom: 1px solid #cfe3d8 !important; color: #666 !important }

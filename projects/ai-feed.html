@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Feed — a static site with a nightly LLM pipeline behind it</title>
+<meta name="description" content="A research reader with no backend and no build step. A nightly job pulls seven AI and science sources, has an LLM categorise and score every item, writes JSON and Markdown, and git-pushes. GitHub Pages serves the rest.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/ai-feed.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/ai-feed.html">
+<meta property="og:title" content="AI Feed — a static site with a nightly LLM pipeline behind it">
+<meta property="og:description" content="Moving all the intelligence to build time, so the runtime is nothing but files on a CDN.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · static site · llm pipeline</p>
+  <h1>AI Feed — a static site with a nightly LLM pipeline behind it</h1>
+  <p class="subtitle">Seven research sources, an LLM that reads all of them at 7 PM, and a website whose entire backend is a cron job that commits JSON.</p>
+
+  <div class="meta">
+    <span>Jun 2026 → present</span>
+    <span>Python · vanilla JS · SQLite</span>
+    <span>Claude CLI</span>
+    <span>GitHub Pages</span>
+    <span><a href="https://github.com/shivam1410/feed" target="_blank" rel="noreferrer">source ↗</a></span>
+  </div>
+
+  <p>I follow more AI and science sources than I can actually read: Nature, DeepMind's blog, Hugging Face's daily papers, arXiv <code>cs.LG</code>, Latent Space, Simon Willison. Between them they produce a few hundred items a week, of which perhaps ten matter to me. Every reader app I tried solved the aggregation problem and left the triage problem entirely to me.</p>
+
+  <p>So AI Feed does the triage — and does it at build time, which is the only interesting decision in the project.</p>
+
+  <h2>The whole architecture</h2>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">pipeline</span></div>
+<pre><code>7 PM (launchd) → sync.py
+                   ├─ fetch all sources
+                   ├─ categorise + score with the claude CLI
+                   ├─ write data/*.json · stories/*.md · data/feed.db
+                   └─ git push
+
+GitHub Actions  → deploys the committed tree to Pages
+
+Browser         → downloads static JSON, filters client-side
+                  (no API, no server, no build step)</code></pre>
+  </div>
+
+  <p>That is the entire system. There is no API to keep up, no database to back up, no container to patch, no cold start. The site is files. If every machine I own dies tonight, the site keeps serving yesterday's digest indefinitely.</p>
+
+  <h2>Why the intelligence lives at build time</h2>
+
+  <p>The scoring is done by an LLM, and the constraint that shaped everything is that it runs through my local <code>claude</code> CLI — which is authenticated against my own login and exists only on my Mac. It cannot run in CI, and there is no API key to hand a server.</p>
+
+  <p>That sounds like a limitation. It turned out to be the design:</p>
+
+  <ul>
+    <li><strong>No key in the browser</strong>, because the browser never calls a model. There is nothing to leak and no per-visitor cost.</li>
+    <li><strong>No latency budget.</strong> The pipeline can take two minutes writing careful summaries at 7 PM. A reader at 8 AM waits for a JSON download.</li>
+    <li><strong>The output is auditable.</strong> Every run's decisions are committed. <code>git log</code> is the observability story — I can diff two days and see exactly what the model changed its mind about.</li>
+    <li><strong>Degradation is graceful by default.</strong> If the job fails, the site serves yesterday. A runtime-LLM design fails by showing an error page.</li>
+  </ul>
+
+  <div class="callout">
+    <b>The generalisation:</b> if your LLM step does not need per-request context, it does not belong in the request path. Push it to a scheduled job, commit the output, and let a CDN do the serving. You trade freshness you did not need for an operational surface of approximately zero.
+  </div>
+
+  <h2>What the nightly job actually does</h2>
+
+  <p><code>sync.py</code> fetches each source, then sends every story to the Claude CLI headless (<code>claude -p … --strict-mcp-config</code>) in chunks of sixty, asking for one small object per item: a category from a fixed list of ten, and a 0–100 significance score.</p>
+
+  <table class="data">
+    <thead><tr><th>Categories</th></tr></thead>
+    <tbody>
+      <tr><td>AI Research · Nature &amp; Ecology · Health &amp; Medicine · Genetics &amp; Biology · Neuroscience &amp; Mind</td></tr>
+      <tr><td>Physics &amp; Space · Climate &amp; Energy · Robotics &amp; Engineering · Science &amp; Society · Chemistry &amp; Materials</td></tr>
+    </tbody>
+  </table>
+
+  <p>Constraining the model to a closed set and a bounded integer is what makes a small, cheap pass reliable — the output is validated against the category list and anything unrecognised is dropped rather than trusted. The top few stories per category, plus the overall top twenty-odd by score, then get a second pass: a 60–160 word plain-language briefing, written from the source abstract and explicitly instructed not to invent figures. Depth tracks the source — arXiv and Hugging Face give full abstracts, so those briefings are richer; Nature and DeepMind teasers are short, so those stay short.</p>
+
+  <p>The job writes several artefacts, all committed:</p>
+
+  <table class="data">
+    <thead><tr><th>Artefact</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>data/feed.json</code></td><td>Every categorised story + the canonical category list</td></tr>
+      <tr><td><code>data/source-&lt;id&gt;.json</code></td><td>Per-source snapshot, so source tabs work statically</td></tr>
+      <tr><td><code>stories/&lt;category&gt;/&lt;slug&gt;.md</code></td><td>One Markdown file per story, with front matter</td></tr>
+      <tr><td><code>data/feed.db</code></td><td>SQLite mirror — for me, not the app</td></tr>
+      <tr><td><code>data/leaderboard.json</code></td><td>Top-10 trending Hugging Face models</td></tr>
+    </tbody>
+  </table>
+
+  <p>The browser reads <code>feed.json</code>, filters by the categories you follow, and remembers that choice in <code>localStorage</code>. Client-side filtering on a static file is not a compromise here — at this volume it is simply faster than any query API would be.</p>
+
+  <h2>Failure is a first-class path</h2>
+
+  <p>The leaderboard step is the clearest example of how the job is written. It hits Hugging Face's trending list, fetches each model's detail and README excerpt, and asks the CLI for a grounded one-line summary. Any of those can fail. When they do, the step logs and continues — the daily run never fails on it — and the tab falls back to always-live canonical leaderboard links.</p>
+
+  <p>The same principle runs through the reader: uncurated cards show the raw feed summary rather than nothing, and if curation is unavailable entirely the tab shows all items with a notice. A personal tool that breaks loudly on a bad night is a tool you stop opening.</p>
+
+  <h2>Two security decisions worth stealing</h2>
+
+  <h3>The dev server is not an open proxy</h3>
+
+  <p>Running locally, <code>server.py</code> serves the page and proxies each upstream feed server-side at <code>/feed?src=&lt;id&gt;</code>, which sidesteps browser CORS. The obvious naive version — <code>/fetch?url=…</code> — is a textbook SSRF hole. Instead, only sources in an explicit <code>FEEDS</code> allowlist are fetchable, keyed by id rather than URL. The thumbnail proxy is host-allowlisted the same way. Adding a source means editing two allowlists on purpose; there is no path where a caller supplies an arbitrary URL.</p>
+
+  <h3>The Notion token never touches the browser</h3>
+
+  <p>Each card has a <em>Save to Notion</em> button. The naive version puts a Notion integration token in the page, which publishes it to anyone who opens devtools. Instead the request goes to a Google Apps Script Web App that holds the token in Script Properties; the app only ever stores that deployment's <code>/exec</code> URL. The browser posts a story to a URL. The credential lives somewhere the browser cannot read.</p>
+
+  <div class="callout warn">
+    <b>The pattern in one line:</b> a static site can absolutely talk to authenticated services — as long as the credential lives in a tiny server-side shim you own, and the page holds nothing but an endpoint.
+  </div>
+
+  <h2>What it costs, honestly</h2>
+
+  <ul>
+    <li><strong>It is only as live as last night.</strong> Freshness is capped at 24 hours by construction. For research reading that is fine; for news it would not be.</li>
+    <li><strong>The pipeline needs my laptop awake at 7 PM.</strong> A launchd agent runs it in my user session so the CLI picks up my login. If the Mac is asleep, the run is skipped and the site serves the previous day.</li>
+    <li><strong>Curation takes one to two minutes per full batch.</strong> Invisible to readers, occasionally annoying when I want to force a run.</li>
+    <li><strong>Every run commits.</strong> The repo grows a daily digest commit forever. I consider the history a feature; a purist would call it churn.</li>
+  </ul>
+
+  <h2>Where it stands</h2>
+
+  <p>It has run nightly since June 2026 and is how I actually read papers now. The parts I keep coming back to are not the LLM bits — they are the boring ones: an allowlist instead of a proxy, a fallback instead of an error, and a deploy step that is just <code>git push</code>.</p>
+
+  <div class="next-links">
+    <a href="https://github.com/shivam1410/feed" target="_blank" rel="noreferrer">Source on GitHub ↗</a>
+    <a href="/projects/activity-hub.html">← Previous: Activity Hub</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+</body>
+</html>

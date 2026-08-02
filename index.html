@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shivam Garg — Software Engineer, Backend &amp; Platform</title>
+<meta name="description" content="Shivam Garg — software engineer working on backend and platform systems at GoHighLevel. Node.js, TypeScript, Python, Linux, GCP. Projects, writing and resume.">
+<meta name="author" content="Shivam Garg">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://shivam1410.github.io/">
+<link rel="alternate" type="application/json" href="/resume.json" title="Machine-readable JSON resume">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shivam1410.github.io/">
+<meta property="og:title" content="Shivam Garg — Software Engineer, Backend &amp; Platform">
+<meta property="og:description" content="Backend and platform engineering at GoHighLevel. Side projects in on-device AI, activity tracking and static-site LLM pipelines.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Shivam Garg — Software Engineer, Backend &amp; Platform">
+<meta name="twitter:description" content="Backend and platform engineering at GoHighLevel. Side projects in on-device AI, activity tracking and static-site LLM pipelines.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/print.css" media="print">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Shivam Garg",
+  "jobTitle": "Software Engineer",
+  "url": "https://shivam1410.github.io/",
+  "worksFor": { "@type": "Organization", "name": "GoHighLevel" },
+  "knowsAbout": [
+    "Node.js", "TypeScript", "JavaScript", "Python", "C++", "Bash",
+    "Distributed Systems", "Microservices", "Linux", "Google Cloud Platform",
+    "Kubernetes", "MongoDB", "Redis", "Angular", "React Native", "On-device LLMs"
+  ],
+  "sameAs": [
+    "https://github.com/shivam1410",
+    "https://www.linkedin.com/in/shivam1410/",
+    "https://medium.com/@shivam1410",
+    "https://www.instagram.com/shhi_va_m"
+  ]
+}
+</script>
+
+<script>
+/* Set the theme before first paint so there is no flash. Matrix is the default. */
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.getElementById('theme-color-meta');
+    if (meta) meta.setAttribute('content', { matrix: '#000401', dark: '#0a0e12', light: '#f3f4f6' }[theme]);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header class="term">
+    <div class="term-bar">
+      <button class="dot r" type="button" id="dot-close" title="Close" aria-label="Close (try me)"></button><button class="dot y" type="button" id="dot-minimize" title="Minimize" aria-label="Minimize" aria-pressed="false"></button><button class="dot g" type="button" id="dot-fullscreen" title="Fullscreen" aria-label="Toggle fullscreen" aria-pressed="false"></button>
+      <span class="term-title">shivam@matrix — zsh</span>
+      <span class="last-commit" title="Last update to this site">updated Aug 2026</span>
+      <button class="print-btn" type="button" onclick="window.print()">./print-resume.sh</button>
+      <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+    </div>
+    <div class="term-body">
+      <h1 class="name">Shivam Garg</h1>
+      <div id="boot" data-lines='[
+        {"t":"comment","text":"$ whoami"},
+        {"t":"out","text":"Software engineer — backend &amp; platform @ GoHighLevel"},
+        {"t":"blank"},
+        {"t":"comment","text":"$ cat interests.txt"},
+        {"t":"warn","text":"distributed systems · on-device LLMs · automating my own life"}
+      ]'></div>
+      <div class="contacts">
+        <a href="mailto:gargshivam482@gmail.com" class="cta">✉ email me</a>
+        <a href="https://www.linkedin.com/in/shivam1410/" target="_blank" rel="noreferrer"><span class="link-icon" aria-hidden="true">in</span>linkedin<span class="sr-only"> (opens in new tab)</span></a>
+        <a href="https://github.com/shivam1410" target="_blank" rel="noreferrer"><span class="link-icon" aria-hidden="true">gh</span>github<span class="sr-only"> (opens in new tab)</span></a>
+        <a href="https://medium.com/@shivam1410" target="_blank" rel="noreferrer"><span class="link-icon" aria-hidden="true">M</span>medium<span class="sr-only"> (opens in new tab)</span></a>
+        <a href="https://www.instagram.com/shhi_va_m" target="_blank" rel="noreferrer"><span class="link-icon" aria-hidden="true">ig</span>instagram<span class="sr-only"> (opens in new tab)</span></a>
+        <a href="/resume.json" target="_blank" rel="noreferrer" title="Machine-readable JSON resume"><span class="link-icon" aria-hidden="true">{}</span>resume.json<span class="sr-only"> (opens in new tab)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabbar-wrap">
+    <nav class="tabbar" aria-label="Sections">
+      <a href="#summary" class="active" aria-current="page">readme<span class="ext">.md</span></a>
+      <a href="#experience">experience<span class="ext">.log</span></a>
+      <a href="#projects">projects<span class="ext">.json</span></a>
+      <a href="#writing">writing<span class="ext">.md</span></a>
+      <a href="#skills">skills<span class="ext">.yaml</span></a>
+      <a href="#education">education<span class="ext">.txt</span></a>
+    </nav>
+  </div>
+  <div class="tabbar-spacer"></div>
+
+  <main id="main">
+
+  <section id="summary">
+    <div class="term">
+      <div class="term-bar">
+        <span class="term-title">~/shivam/readme.md</span>
+        <button class="copy-btn" type="button" data-copy="summary-body">⧉ copy</button>
+        <button class="copy-btn link-btn" type="button" data-link="summary" title="Copy link to this section">⛓ link</button>
+      </div>
+      <div class="term-body">
+<pre class="code" id="summary-body"><span class="k"># Summary</span>
+
+Software engineer working on backend and platform systems at
+<span class="md-bold">**GoHighLevel**</span> — Node.js and TypeScript services, event-driven
+pipelines, and the operational glue that keeps them honest in
+production.
+
+Outside work I build things that shorten my own feedback loops:
+an offline-first <span class="md-bold">**activity tracker**</span> that runs a language model
+on my phone, and an <span class="md-bold">**AI research feed**</span> whose entire backend is a
+nightly cron job that commits static JSON.
+
+<span class="c">&gt;</span> <span class="md-bold">**bias:**</span> boring infrastructure, sharp tooling, and
+<span class="c">&gt;</span> systems you can still reason about at 3am.</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="term">
+      <div class="term-bar">
+        <span class="term-title">~/shivam/experience.log</span>
+        <button class="copy-btn" type="button" data-copy="experience-body">⧉ copy</button>
+        <button class="copy-btn link-btn" type="button" data-link="experience" title="Copy link to this section">⛓ link</button>
+      </div>
+      <div class="term-body" id="experience-body">
+
+        <div class="commit">
+          <div class="commit-line1">commit gohighlevel--software-engineer</div>
+          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Present · Remote (India)</div>
+          <div class="commit-msg">Software Engineer — GoHighLevel</div>
+          <ul class="diff">
+            <li>Build and operate backend services on a multi-tenant SaaS platform — NestJS/Node.js APIs, async workers, and event-driven pipelines running on GCP and Kubernetes.</li>
+            <li>Work across the data layer the platform leans on: MongoDB and Firestore for primary storage, Redis for caching, ClickHouse for analytical workloads, Pub/Sub for inter-service messaging.</li>
+            <li>Invest in the parts nobody demos — structured logging, tracing, and dashboards that turn a page at 3am into a five-minute fix instead of an hour of guessing.</li>
+            <li>Review designs and code with a bias toward small, reversible changes and tests that assert behaviour rather than implementation.</li>
+          </ul>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             TEMPLATE — copy this block for each earlier role and fill it in.
+             Keep the newest role at the top. Delete this comment when done.
+
+        <div class="commit">
+          <div class="commit-line1">commit company-slug--role-slug</div>
+          <div class="commit-meta">Author: Shivam Garg &lt;gargshivam482@gmail.com&gt;<br>Date:   Mon YYYY — Mon YYYY · City, Country</div>
+          <div class="commit-msg">Role Title — Company</div>
+          <ul class="diff">
+            <li>What you built, what it ran on, and the <strong class="metric">number</strong> that made it matter.</li>
+            <li>A problem you owned end to end, and how you knew it was fixed.</li>
+          </ul>
+        </div>
+
+             ───────────────────────────────────────────────────────────── -->
+
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="term">
+      <div class="term-bar">
+        <span class="term-title">~/shivam/projects.json</span>
+        <button class="copy-btn" type="button" data-copy="projects-body">⧉ copy</button>
+        <button class="copy-btn link-btn" type="button" data-link="projects" title="Copy link to this section">⛓ link</button>
+      </div>
+      <div class="term-body">
+<pre class="code" id="projects-body">[
+  {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/activity-hub.html">Activity Hub</a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"active · personal"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"React Native"</span>, <span class="s">"Expo"</span>, <span class="s">"SQLite"</span>, <span class="s">"Android native"</span>, <span class="s">"llama.cpp"</span>, <span class="s">"Qwen 2.5"</span>],
+    <span class="k">"desc"</span>: <span class="s">"An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. Ask it a question in plain English and a <span class="metric">1.5B model running on the phone</span> plans a query, runs SQL against the local database, and answers. Nothing leaves the device. <a class="proj-link" href="/projects/activity-hub.html">Read the write-up →</a>"</span>
+  },
+  {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/ai-feed.html">AI Feed</a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"active · runs nightly"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Python"</span>, <span class="s">"Claude CLI"</span>, <span class="s">"SQLite"</span>, <span class="s">"vanilla JS"</span>, <span class="s">"GitHub Pages"</span>],
+    <span class="k">"desc"</span>: <span class="s">"A research reader with <span class="metric">no backend and no build step</span>. A 7 PM launchd job pulls seven AI/science sources, has an LLM categorise and score every item, writes JSON + Markdown, and git-pushes. GitHub Pages serves the result; the browser filters client-side. <a class="proj-link" href="https://github.com/shivam1410/feed" target="_blank" rel="noreferrer">Source ↗</a> · <a class="proj-link" href="/projects/ai-feed.html">Read the write-up →</a>"</span>
+  },
+  {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410" target="_blank" rel="noreferrer">gi-hub — shared on-device inference<span class="sr-only"> (opens in new tab)</span></a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"in progress"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Android"</span>, <span class="s">"Kotlin"</span>, <span class="s">"AIDL"</span>, <span class="s">"JNI"</span>, <span class="s">"llama.cpp"</span>],
+    <span class="k">"desc"</span>: <span class="s">"One Android app that hosts a single LLM runtime and lends it to every other app on the phone over a bound AIDL service — one model on disk, one <span class="metric">~1.3 GB</span> RAM footprint, one KV cache, many consumers. The piece that makes Activity Hub's <span class="s">Ask Anything</span> affordable."</span>
+  }
+]</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing">
+    <div class="term">
+      <div class="term-bar">
+        <span class="term-title">~/shivam/writing.md</span>
+        <button class="copy-btn" type="button" data-copy="writing-body">⧉ copy</button>
+        <button class="copy-btn link-btn" type="button" data-link="writing" title="Copy link to this section">⛓ link</button>
+      </div>
+      <div class="term-body">
+<pre class="code" id="writing-body"><span class="k"># Write-ups</span>
+
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/activity-hub.html">Activity Hub — reconstructing a day from the signals a phone already leaks</a>
+      <span class="c">On-device LLM, notification forensics, geofence debouncing, and why</span>
+      <span class="c">every inferred activity is a draft until a human says otherwise.</span>
+
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/ai-feed.html">AI Feed — a static site with a nightly LLM pipeline behind it</a>
+      <span class="c">Moving all the intelligence to build time, so the runtime is</span>
+      <span class="c">nothing but files on a CDN.</span>
+
+<span class="k"># Elsewhere</span>
+
+<span class="k">- [ ]</span> <a class="proj-link" href="https://medium.com/@shivam1410" target="_blank" rel="noreferrer">medium.com/@shivam1410<span class="sr-only"> (opens in new tab)</span></a>
+      <span class="c">Longer-form posts on Node.js, Linux and whatever broke that week.</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="term">
+      <div class="term-bar">
+        <span class="term-title">~/shivam/skills.yaml</span>
+        <button class="copy-btn" type="button" data-copy="skills-body">⧉ copy</button>
+        <button class="copy-btn link-btn" type="button" data-link="skills" title="Copy link to this section">⛓ link</button>
+      </div>
+      <div class="term-body">
+<pre class="code" id="skills-body"><span class="k">languages:</span>
+<div class="chips"><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">Node.js</span><span class="chip">Python</span><span class="chip">C / C++</span><span class="chip">Bash</span></div>
+<span class="k">backend:</span>
+  <span class="c"># services and the pipes between them</span>
+<div class="chips"><span class="chip">NestJS</span><span class="chip">Express</span><span class="chip">REST APIs</span><span class="chip">Microservices</span><span class="chip">Event-driven design</span><span class="chip">Pub/Sub</span><span class="chip">Multi-tenancy</span></div>
+<span class="k">data:</span>
+<div class="chips"><span class="chip">MongoDB</span><span class="chip">Firestore</span><span class="chip">Redis</span><span class="chip">ClickHouse</span><span class="chip">PostgreSQL</span><span class="chip">SQLite</span><span class="chip">Elasticsearch</span></div>
+<span class="k">platform:</span>
+<div class="chips"><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Kubernetes</span><span class="chip">GCP</span><span class="chip">AWS</span><span class="chip">Jenkins</span><span class="chip">Terraform</span><span class="chip">CI/CD</span></div>
+<span class="k">frontend_and_mobile:</span>
+<div class="chips"><span class="chip">Vue 3</span><span class="chip">Angular</span><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Ionic</span><span class="chip">HTML / CSS</span></div>
+<span class="k">ai_tooling:</span>
+  <span class="c"># mostly on-device, mostly at build time</span>
+<div class="chips"><span class="chip">llama.cpp</span><span class="chip">GGUF quantisation</span><span class="chip">Grammar-constrained decoding</span><span class="chip">Claude CLI pipelines</span><span class="chip">Prompt→SQL planners</span></div></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="term">
+      <div class="term-bar">
+        <span class="term-title">~/shivam/education.txt</span>
+        <button class="copy-btn" type="button" data-copy="education-body">⧉ copy</button>
+        <button class="copy-btn link-btn" type="button" data-link="education" title="Copy link to this section">⛓ link</button>
+      </div>
+      <div class="term-body">
+<pre class="code" id="education-body"><span class="md-bold">B.Tech, Computer Science &amp; Engineering</span>
+<span class="c"># TODO: institution · years · score — replace this line</span>
+
+<span class="k"># Elsewhere</span>
+Open source and side projects: <a class="proj-link" href="https://github.com/shivam1410" target="_blank" rel="noreferrer">github.com/shivam1410<span class="sr-only"> (opens in new tab)</span></a></pre>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <div class="site-stats">
+    <img src="https://komarev.com/ghpvc/?username=shivam1410&label=views&color=39ff14&style=flat"
+         alt="page view count" loading="lazy" height="20" width="110">
+  </div>
+
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+
+<div class="statusbar" role="status" aria-label="Status bar">
+  <div class="sb-left">
+    <span class="sb-item">⎇ main</span>
+    <span class="sb-item sb-section" id="sb-section">readme.md</span>
+  </div>
+  <div class="sb-right">
+    <span class="sb-item">UTF-8</span>
+    <span class="sb-item">LF</span>
+    <span class="sb-item sb-clock" id="sb-clock"></span>
+    <button class="sb-item sb-btn" type="button" id="sb-help-btn" title="Keyboard shortcuts (?)">?</button>
+    <button class="sb-item sb-btn" type="button" id="sb-cmdk-btn">⌘K search</button>
+  </div>
+</div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot">
+      <span>↑↓ move</span><span>↵ open</span><span>esc close</span>
+    </div>
+  </div>
+</div>
+
+<div class="cmdk-overlay" id="help-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">?</span>
+      <span class="help-title">Keyboard shortcuts</span>
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list help-list">
+      <li><span>Search &amp; commands</span><span class="cmdk-hint">⌘K / Ctrl+K</span></li>
+      <li><span>Search (quick)</span><span class="cmdk-hint">/</span></li>
+      <li><span>Next / previous section</span><span class="cmdk-hint">j / k</span></li>
+      <li><span>Cycle theme</span><span class="cmdk-hint">⌘K → theme</span></li>
+      <li><span>This help</span><span class="cmdk-hint">?</span></li>
+      <li><span>Print / save PDF</span><span class="cmdk-hint">⌘P</span></li>
+      <li><span>Something else</span><span class="cmdk-hint">↑↑↓↓←→←→BA</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+</body>
+</html>
