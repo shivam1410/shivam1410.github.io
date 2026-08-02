@@ -13,8 +13,8 @@ window.SITE_INDEX = [
     title: 'Experience — HighLevel (SDE 2 → SDE 3)',
     where: 'experience.log',
     url: '/#experience',
-    tags: ['work', 'job', 'current', 'nestjs', 'kubernetes', 'gcp', 'highlevel'],
-    text: 'May 2024 to present, remote from India. Build and operate backend services on a multi-tenant SaaS platform — Node.js and NestJS APIs, async workers, and event-driven pipelines on GCP and Kubernetes. Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub. Structured logging, tracing and dashboards. Promoted to SDE 3 in July 2025.'
+    tags: ['work', 'job', 'current', 'nestjs', 'kubernetes', 'gcp', 'highlevel', 'conversations ai', 'actions', 'follow-ups', 'automation'],
+    text: 'May 2024 to present, remote from India. Ship features across Conversations AI, Actions and Follow-ups — the automation surfaces customers reach for most on a multi-tenant platform. Build and operate the backend behind them: Node.js and NestJS APIs, async workers, and event-driven pipelines on GCP and Kubernetes. Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub. Structured logging, tracing and dashboards. Promoted to SDE 3 in July 2025.'
   },
   {
     title: 'Experience — ConveGenius (Senior Software Engineer)',

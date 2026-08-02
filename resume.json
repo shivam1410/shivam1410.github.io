@@ -20,9 +20,10 @@
       "position": "SDE 2 → SDE 3",
       "location": "Remote, India",
       "startDate": "2024-05",
-      "summary": "Backend and platform engineering on a multi-tenant SaaS platform. Promoted to SDE 3 in July 2025.",
+      "summary": "Backend and platform engineering on a multi-tenant SaaS platform, across the Conversations AI, Actions and Follow-ups feature areas. Promoted to SDE 3 in July 2025.",
       "highlights": [
-        "Build and operate Node.js/NestJS APIs, async workers and event-driven pipelines on GCP and Kubernetes.",
+        "Ship features across Conversations AI, Actions and Follow-ups — the automation surfaces customers use most.",
+        "Build and operate the backend behind them: Node.js/NestJS APIs, async workers and event-driven pipelines on GCP and Kubernetes.",
         "Work across MongoDB, Firestore, Redis, ClickHouse and Pub/Sub.",
         "Structured logging, tracing and dashboards that shorten incident diagnosis.",
         "Design and code review with a bias toward small, reversible changes and behaviour-first tests."
