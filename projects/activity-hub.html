@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Activity Hub — reconstructing a day from the signals a phone already leaks</title>
+<title>Tick-Tock (Activity Hub) — reconstructing a day from the signals a phone already leaks</title>
 <meta name="description" content="An offline-first Android app that rebuilds your day from notifications, call logs, app usage, geofences and Health Connect — and answers questions about it with a language model running on the phone.">
 <meta name="author" content="Shivam Garg">
 <link rel="canonical" href="https://shivam1410.github.io/projects/activity-hub.html">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shivam1410.github.io/projects/activity-hub.html">
-<meta property="og:title" content="Activity Hub — reconstructing a day from the signals a phone already leaks">
+<meta property="og:title" content="Tick-Tock (Activity Hub) — reconstructing a day from the signals a phone already leaks">
 <meta property="og:description" content="On-device LLM, notification forensics, geofence debouncing, and why every inferred activity stays a draft until a human says otherwise.">
 <meta name="twitter:card" content="summary">
 
@@ -51,7 +51,7 @@
   <main id="main">
 
   <p class="kicker">project · android · on-device inference</p>
-  <h1>Activity Hub — reconstructing a day from the signals a phone already leaks</h1>
+  <h1>Tick-Tock (Activity Hub) — reconstructing a day from the signals a phone already leaks</h1>
   <p class="subtitle">An offline-first tracker that builds your timeline out of notifications, call logs, app usage, geofences and health data — then lets you interrogate it with a language model that never leaves the device.</p>
 
   <div class="meta">
@@ -61,11 +61,16 @@
     <span>llama.cpp → LiteRT-LM</span>
     <span>built with Claude Code</span>
     <span>private repo</span>
+    <span><a href="/tick-tock/privacy/">privacy policy</a></span>
+  </div>
+
+  <div class="callout">
+    <b>On the name:</b> this was built under the working name <em>Activity Hub</em>, which is still what the repo and the rest of these write-ups call it. It ships on Android as <strong>Tick-Tock</strong>. Its privacy policy lives at <a href="/tick-tock/privacy/">shivam1410.github.io/tick-tock/privacy</a>.
   </div>
 
   <p>Every time-tracking tool I have tried makes the same bet: that I will remember to press start. I never do. By Friday the log is a work of fiction, and the honest answer to <em>"where did this week go?"</em> is that I have no idea.</p>
 
-  <p>So Activity Hub takes the opposite bet. It assumes I will never press anything, and instead reconstructs the day afterwards from signals the phone is already producing — then asks me to confirm.</p>
+  <p>So Tick-Tock takes the opposite bet. It assumes I will never press anything, and instead reconstructs the day afterwards from signals the phone is already producing — then asks me to confirm.</p>
 
   <h2>The core idea: nothing is a fact until you say so</h2>
 
@@ -256,6 +261,7 @@ other client  ──┘       └─ InferenceService  (foreground, bound)
 
   <div class="next-links">
     <a href="/projects/ai-feed.html">Next: AI Feed →</a>
+    <a href="/tick-tock/privacy/">Tick-Tock privacy policy</a>
     <a href="/">← back to index</a>
     <a href="mailto:gargshivam482@gmail.com">✉ talk to me about this</a>
   </div>

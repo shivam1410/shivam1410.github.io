@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Tick-Tock — Privacy Policy</title>
+<meta name="description" content="Privacy policy for Tick-Tock, a personal activity, notes and time-tracking Android app that runs entirely on your device. The developer operates no server and never receives your data.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/tick-tock/privacy/">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/tick-tock/privacy/">
+<meta property="og:title" content="Tick-Tock — Privacy Policy">
+<meta property="og:description" content="Everything you log stays on your device. Data leaves only when you turn on an integration, and then it goes to that service under your own account — never to the developer.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">tick-tock · android · legal</p>
+  <h1>Tick-Tock — Privacy Policy</h1>
+  <p class="subtitle">Tick-Tock (“the app”) is a personal activity, notes, and time-tracking app that runs entirely on your device. This policy explains what the app stores, when anything leaves your phone, and the choices you have. It is written to be read by a person, not just a lawyer.</p>
+
+  <div class="meta">
+    <span><strong>Last updated:</strong> August 8, 2026</span>
+    <span>Applies to: Tick-Tock for Android</span>
+    <span><a href="mailto:gargshivam482@gmail.com">gargshivam482@gmail.com</a></span>
+  </div>
+
+  <nav class="toc" aria-label="Table of contents">
+    <p class="toc-title">On this page</p>
+    <ol>
+      <li><a href="#short">The short version</a></li>
+      <li><a href="#stored">What the app stores on your device</a></li>
+      <li><a href="#permissions">Permissions and why they are used</a></li>
+      <li><a href="#integrations">When data leaves your device</a></li>
+      <li><a href="#backups">Backups and encryption</a></li>
+      <li><a href="#sharing">Data sharing and selling</a></li>
+      <li><a href="#retention">Data retention and deletion</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#changes">Changes to this policy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="short">The short version</h2>
+
+  <ul>
+    <li>Everything you log — activities, notes, health, call/notification-derived entries, and precise location history — is stored <strong>locally on your device</strong> in an on-device database.</li>
+    <li><strong>The developer operates no server and never receives your data.</strong></li>
+    <li>Data leaves your phone <strong>only when you choose</strong> to enable an optional integration or cloud backup, and then it goes to <strong>that service under your own account</strong>, not to us.</li>
+    <li>You can delete your data at any time by clearing it in-app or uninstalling.</li>
+  </ul>
+
+  <h2 id="stored">What the app stores on your device</h2>
+
+  <ul>
+    <li><strong>Activities &amp; audit log</strong> derived from sources you enable (see <a href="#permissions">Permissions</a>).</li>
+    <li><strong>Notes / journal</strong> content you write.</li>
+    <li><strong>Tasks, tags, and projects</strong> you create or sync.</li>
+    <li><strong>Health data</strong> (workouts, sleep, distance) imported from Health Connect, if enabled.</li>
+    <li><strong>Location history</strong> for saved places / outings, if background tracking is on.</li>
+    <li><strong>App settings and caches.</strong></li>
+  </ul>
+
+  <p>This data lives in a local SQLite database and on-device key/value storage. It is not transmitted to the developer. On Android, app data is excluded from cloud auto-backup and device-to-device transfer (backup is disabled at the OS level).</p>
+
+  <h2 id="permissions">Permissions and why they are used</h2>
+
+  <p>Each permission is optional and powers an on-device feature. Nothing is uploaded to the developer.</p>
+
+  <table class="data">
+    <thead><tr><th>Permission</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>Notification access</td><td>Detect app events (e.g. calls) to build activity drafts, on-device.</td></tr>
+      <tr><td>Call log</td><td>Log incoming/outgoing/missed calls into your audit draft.</td></tr>
+      <tr><td>Usage access</td><td>Turn Android app-usage into time slots.</td></tr>
+      <tr><td>Location (incl. background)</td><td>Track outings by leaving/returning to saved places.</td></tr>
+      <tr><td>Health Connect</td><td>Import workouts, sleep, and distance as draft activities.</td></tr>
+      <tr><td>Contacts</td><td>Label calls/events with names, on-device.</td></tr>
+      <tr><td>Camera / Microphone</td><td>Capture photos and voice notes you create.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="integrations">When data leaves your device (optional integrations)</h2>
+
+  <p>The app connects to third parties <strong>only if you enable that integration</strong>, using <strong>your own account or API key</strong>. We do not proxy or receive this data.</p>
+
+  <ul>
+    <li><strong>Google (Sign-In, Drive, Firebase):</strong> your Google identity; backup bundles you upload to your private Drive app folder; shared-list contents you create. Used for backups and the Shared Lists feature.</li>
+    <li><strong>OpenAI:</strong> audio you record for voice notes, sent for transcription — only if you add your own OpenAI API key and use voice capture.</li>
+    <li><strong>Notion:</strong> notes/tasks and the database you select — only if you connect Notion.</li>
+    <li><strong>Todoist:</strong> tasks you sync — only if you connect Todoist.</li>
+    <li><strong>Toggl Track:</strong> time entries, projects, and tags — only if you connect Toggl.</li>
+  </ul>
+
+  <p>Each third party processes that data under <strong>its own</strong> privacy policy. Review those policies for the services you enable.</p>
+
+  <h2 id="backups">Backups and encryption</h2>
+
+  <ul>
+    <li>Cloud backups go to your <strong>private Google Drive app folder</strong>, accessible only to you and this app.</li>
+    <li>Backups are <strong>not end-to-end encrypted by default</strong> — they are protected by your Google account. You can turn on <strong>“Encrypt entire backup”</strong> in the app to additionally scramble the whole backup with a passphrase only you know. If you lose that passphrase, an encrypted backup cannot be recovered.</li>
+    <li>API keys/tokens are stored in the device keystore and, when included in a backup, are passphrase-encrypted.</li>
+  </ul>
+
+  <h2 id="sharing">Data sharing and selling</h2>
+
+  <p>We do <strong>not</strong> sell your data, share it with advertisers, or use it for advertising. We do not receive it in the first place.</p>
+
+  <h2 id="retention">Data retention and deletion</h2>
+
+  <p>Your data stays on your device until you delete it. You can:</p>
+
+  <ul>
+    <li>Clear specific data in the app (e.g. disable Health Connect to remove imported entries), or</li>
+    <li>Uninstall the app to remove local data, and</li>
+    <li>Delete cloud backups from your Google Drive, and revoke the app’s access in your Google account settings.</li>
+  </ul>
+
+  <h2 id="children">Children</h2>
+
+  <p>The app is not directed to children under 13 (or the minimum age in your region).</p>
+
+  <h2 id="changes">Changes to this policy</h2>
+
+  <p>We may update this policy; the “Last updated” date will change. Material changes will be surfaced in-app.</p>
+
+  <h2 id="contact">Contact</h2>
+
+  <p>Questions or requests: <a href="mailto:gargshivam482@gmail.com">gargshivam482@gmail.com</a>.</p>
+
+  <div class="next-links">
+    <a href="/projects/activity-hub.html">How Tick-Tock works →</a>
+    <a href="/">← back to index</a>
+    <a href="mailto:gargshivam482@gmail.com">✉ email me</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+</body>
+</html>

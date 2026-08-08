@@ -38,28 +38,28 @@ window.SITE_INDEX = [
     text: 'October 2020 to February 2022, Noida. Built an in-house data management tool in Node.js and Angular for creating, monitoring and analysing company metrics. Designed and launched an engineering-metrics monitoring tool on Dash and Plotly. Optimised database infrastructure and code structure for DL asset tracking, reducing latency on critical services by more than 90%.'
   },
   {
-    title: 'Activity Hub',
+    title: 'Tick-Tock (Activity Hub)',
     where: 'projects.json',
     url: '/projects/activity-hub.html',
     tags: ['project', 'android', 'react native', 'expo', 'llm', 'on-device', 'sqlite'],
     text: 'An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. Ask it a question in plain English and a language model running on the phone plans a query, runs SQL against the local database, and answers in about 12 seconds. Nothing leaves the device. React Native, Expo, SQLite, Android native, llama.cpp, Qwen 2.5, Gemma.'
   },
   {
-    title: 'Activity Hub — the quick-capture widget',
+    title: 'Tick-Tock (Activity Hub) — the quick-capture widget',
     where: 'article',
     url: '/projects/activity-hub.html',
     tags: ['widget', 'home screen', 'quick capture', 'routing', 'ai', 'classification', 'offline', 'todoist', 'notion', 'toggl'],
     text: 'A home-screen widget with one text field. Type anything and a router decides where it belongs: an activity on the local timeline, a Todoist task, an append to today note and Notion, or starting and stopping a running Toggl timer. Four-tier routing precedence — an explicit target from the widget landing selector, then a text prefix like todo: or cal: or start timer, then on-device AI classification, then deterministic keyword matching as the floor. Only the AI tier needs the model, so a capture can never silently fail because inference was unavailable; the model being missing degrades routing quality, not capture. The resolved destination is shown back rather than applied silently, and stays overridable. Two widget variants: one that asks, one that auto-routes and reports where it went.'
   },
   {
-    title: 'Activity Hub — integrations and backup',
+    title: 'Tick-Tock (Activity Hub) — integrations and backup',
     where: 'article',
     url: '/projects/activity-hub.html',
     tags: ['notion', 'todoist', 'toggl', 'google calendar', 'backup', 'drive', 'export', 'transfer', 'offline', 'no backend', 'encryption'],
     text: 'No server, no account, no sync service — SQLite on the phone is the source of truth and the app works fully offline. Confirmed data mirrors out to the tools that already own the job: notes and journal entries to Notion, to-dos to Todoist, activities and time blocks to Toggl, scheduled events to Google Calendar. Each is optional and off until you supply a token, and they are mirrors rather than storage, so nothing is lost if one goes away. Three independent recovery paths: Google Drive appDataFolder (hidden, app-private, with SHA-256 integrity metadata), local rolling copies plus uninstall-proof manual export through the Storage Access Framework, or direct device-to-device transfer over Nearby Connections with QR pairing. Only the API tokens in a backup are encrypted, under a passphrase — AES-256-GCM with a scrypt-derived key — so a forgotten passphrase costs you a few tokens, never your history.'
   },
   {
-    title: 'Activity Hub — the WhatsApp call problem',
+    title: 'Tick-Tock (Activity Hub) — the WhatsApp call problem',
     where: 'article',
     url: '/projects/activity-hub.html',
     tags: ['notification', 'patch', 'whatsapp', 'android', 'patch-package'],
@@ -73,7 +73,7 @@ window.SITE_INDEX = [
     text: 'Getting on-device inference from about seventy seconds to seven on a Pixel 7a, in four phases. Q4_0 beats Q4_K_M on ARM but only with the right build flags — the K-quant formats lack the hand-tuned NEON and sdot kernels. KleidiAI needs plus dotprod in the arch flag, not just ON, or ggml string-matches ARCH_FLAGS and silently skips the accelerated kernel sources. Plus i8mm is a foot-gun on a big.LITTLE Tensor G2. Vulkan on a Mali-G710 is a bandwidth wash rather than a kernel win. Multi-token prediction only wins on GPU, never CPU. The real jump came from swapping runtime and model: LiteRT-LM with Gemma 4 E2B-it on GPU via OpenCL.'
   },
   {
-    title: 'Activity Hub — Ask Anything pipeline',
+    title: 'Tick-Tock (Activity Hub) — Ask Anything pipeline',
     where: 'article',
     url: '/projects/activity-hub.html',
     tags: ['llm', 'planner', 'sql', 'aidl', 'binder', 'gi-hub', 'latency'],
@@ -190,6 +190,13 @@ window.SITE_INDEX = [
     url: '/#education',
     tags: ['degree', 'college', 'university', 'akgec', 'leetcode'],
     text: 'B.Tech in Computer Science and Engineering, 7.4 out of 10, from Ajay Kumar Garg Engineering College, 2016 to 2020. Also 120+ problems solved on LeetCode, 9 published articles on Medium and FAUN, and 31 public repos on GitHub.'
+  },
+  {
+    title: 'Tick-Tock — Privacy Policy',
+    where: 'legal',
+    url: '/tick-tock/privacy/',
+    tags: ['privacy', 'policy', 'tick-tock', 'activity hub', 'android', 'play store', 'permissions', 'data', 'gdpr'],
+    text: 'Privacy policy for Tick-Tock, the Android activity, notes and time-tracking app. Everything you log is stored locally on your device in an on-device database. The developer operates no server and never receives your data. Data leaves the phone only when you enable an optional integration — Google Drive backups, OpenAI voice transcription, Notion, Todoist, Toggl Track — and then under your own account or API key. Covers permissions, backups and encryption, retention and deletion, and contact.'
   },
   {
     title: 'Contact',

@@ -29,6 +29,24 @@
   padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
 }
 
+/* Table of contents — long reference pages (policies, specs) where readers
+   arrive looking for one section rather than reading top to bottom. */
+.toc {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px 18px; margin: 0 0 32px;
+}
+.toc-title {
+  font-family: var(--font-mono); font-size: .74rem; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 8px;
+}
+.toc ol { margin: 0; padding-left: 20px; font-size: .92rem }
+.toc li { margin-bottom: 4px }
+.toc a { color: var(--key); text-decoration: none }
+.toc a:hover { color: var(--accent) }
+
+/* Anchored headings must clear the fixed reading-progress bar when jumped to. */
+.article h2[id] { scroll-margin-top: 20px }
+
 .callout {
   background: var(--panel); border: 1px solid var(--border);
   border-left: 3px solid var(--accent-dim);
