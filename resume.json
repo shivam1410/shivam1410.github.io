@@ -99,6 +99,12 @@
       "keywords": ["Kotlin", "Jetpack Compose", "Material 3", "DataStore", "Gemini Nano"]
     },
     {
+      "name": "Tick-Tock for Mac",
+      "description": "macOS menu-bar app that records the meetings you actually attended onto your calendar by watching which application holds the microphone — never recording audio, and never requesting microphone permission. Its session engine is a pure value type whose purity is enforced by a build-graph dependency edge, so 437 tests covering mute toggles, back-to-back calls and clock skew run in about a second.",
+      "url": "https://shivam1410.github.io/projects/tick-tock-mac.html",
+      "keywords": ["Swift 6", "SwiftPM", "AppKit", "SwiftUI", "CoreAudio", "EventKit", "macOS"]
+    },
+    {
       "name": "books",
       "description": "An open PDF database — the most-starred thing I have published (151 stars).",
       "url": "https://github.com/shivam1410/books"

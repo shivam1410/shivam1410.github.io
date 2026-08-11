@@ -30,7 +30,10 @@ projects/
   gi-hub.html                   write-up: shared on-device inference runtime
   local-expenses.html           write-up: SMS-driven expense tracker
   sketch-seed.html              write-up: 100-day drawing habit app
+  tick-tock-mac.html            write-up: macOS meeting detection via CoreAudio
   ai-feed.html                  write-up: static site + nightly LLM pipeline
+
+tick-tock/privacy/             the Android app's privacy policy
 ```
 
 ## Printing
@@ -116,7 +119,7 @@ true (the print button binds via `addEventListener` in `site.js`).
 > EOF
 > ```
 >
-> The five article pages share one identical bootstrap, so they share a hash;
+> The six article pages share one identical bootstrap, so they share a hash;
 > `index.html` has its own because it also sets `theme-color`.
 
 `connect-src 'self'` is what lets `print-resume.js` fetch `resume.json`.

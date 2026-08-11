@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</title>
+<meta name="description" content="A macOS menu-bar app that writes the meetings you actually attended onto your calendar by watching which app holds the microphone. It never records audio, and it never asks for microphone permission — it cannot.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/tick-tock-mac.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/tick-tock-mac.html">
+<meta property="og:title" content="Tick-Tock for Mac — recording the meetings you attended, without ever hearing one">
+<meta property="og:description" content="Detecting meetings from a CoreAudio property instead of a microphone. A pure session engine, 437 tests in a second, and two thresholds only real meetings could set.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · macos · swift</p>
+  <h1>Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</h1>
+  <p class="subtitle">A menu-bar app that writes the calls you actually took onto your calendar, by watching which application is holding the microphone. It never records audio — and it never asks for microphone permission, because it has no way to use one.</p>
+
+  <div class="meta">
+    <span>Aug 2026</span>
+    <span>v0.5.0 · Swift 6 · SwiftPM</span>
+    <span>AppKit · SwiftUI · CoreAudio · EventKit</span>
+    <span>Apple Silicon · macOS 14.4+</span>
+    <span>437 tests</span>
+    <span>Apache-2.0</span>
+    <span>built with Claude Code</span>
+  </div>
+
+  <p>My calendar is a record of meetings that were <em>scheduled</em>. It is a poor record of meetings that <em>happened</em>. The half of my week that lives in ad-hoc Slack huddles leaves no trace at all, and the half that was scheduled includes things I declined, missed, or left after four minutes.</p>
+
+  <p>So: reconstruct the day from signals the machine already emits, and let a human confirm the result. Same premise as <a href="/projects/activity-hub.html">the Android app of the same name</a>. On a phone the richest signals are notifications, call logs and geofences. On a Mac there is one that beats all of them — <strong>which application is holding the microphone.</strong> Nothing else so cleanly separates "I was in a call" from "I had Zoom open".</p>
+
+  <div class="callout">
+    <b>Two apps, one name, on purpose.</b> <a href="/projects/activity-hub.html">Tick-Tock on Android</a> reconstructs a day from what a phone leaks; this one does it from what a Mac leaks. They share the premise and nothing else — no code, no sync, no account between them. Both were built under the working name <em>Activity Hub</em>, which is still what the repos and directories say, for a reason further down that turns out not to be laziness.
+  </div>
+
+  <h2>It never records audio, and could not if it wanted to</h2>
+
+  <p>This is the first thing to establish, because "an app that knows when you are in meetings" sounds exactly like an app that is listening.</p>
+
+  <p>Detection reads a CoreAudio property that describes <strong>which processes currently hold the microphone</strong>. That is metadata about the audio system, not audio. There is no capture code in the app, no <code>NSMicrophoneUsageDescription</code> in the bundle, and consequently no microphone prompt — macOS never offers the grant because the app never asks, and it could not use it if granted.</p>
+
+  <p>The distinction is worth stating precisely: the app knows Zoom held the microphone from 14:02 to 14:47. It does not know, and has no mechanism to learn, a single word that was said.</p>
+
+  <p>The cost is a hard floor of <strong>macOS 14.4</strong>. Per-application microphone attribution comes from CoreAudio process objects, which do not exist before that release, and there is no degraded fallback — an earlier macOS can tell you the microphone is in use but not by whom, which is precisely the part that matters. It also cannot run headless or in CI: detection reads the local audio process list and needs permissions that only exist for a logged-in user on a real Mac.</p>
+
+  <p>You can check the claim rather than take it, which is the only reason it is worth making. The shipped bundle declares two usage descriptions and no third:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">Tick-Tock.app/Contents/Info.plist</span></div>
+<pre><code>NSCalendarsUsageDescription    = …adds an event for each meeting it detects…
+NSAppleEventsUsageDescription  = …checks whether your browser has a Meet call open…
+LSMinimumSystemVersion         = 14.4
+LSUIElement                    = true
+
+# and the one that is absent:
+NSMicrophoneUsageDescription   — not present</code></pre>
+  </div>
+
+  <p>An app with no microphone usage description cannot be granted microphone access by macOS at all. The privacy claim is enforced by the platform, not by my good intentions.</p>
+
+  <h2>The microphone was never the hard part</h2>
+
+  <p>Watching CoreAudio turned out to be about 200 lines against a well-behaved API. The actual problem is <em>deciding which microphone activity constitutes a meeting</em>, and every rule in that decision is a threshold or an ordering question over timestamps:</p>
+
+  <ul>
+    <li>A mute toggle must not split one call into two events.</li>
+    <li>A two-second microphone grab must not reach the calendar.</li>
+    <li>Two genuinely separate back-to-back calls must not merge into one.</li>
+    <li>A dictation burst during a call must not fragment or corrupt that call.</li>
+    <li>A three-hour call must not be cut short.</li>
+    <li>A clock moving backwards must not produce an event that ends before it begins.</li>
+  </ul>
+
+  <p>The obvious implementation — a class that reads <code>Date()</code>, holds mutable state, and mutates it from CoreAudio listener callbacks — makes every one of those verifiable only by sitting through real meetings and waiting. The project's own risk assessment had already named the real microphone signal as its top risk, meaning those thresholds were <em>expected</em> to need repeated retuning against observed data. At a day per retuning cycle, that is not a design, it is a sentence.</p>
+
+  <p>So <code>SessionEngine</code> is a pure value type. Its inputs are immutable snapshots that carry their own timestamp; its outputs are sessions. It performs no I/O, reads no clock, and imports nothing from CoreAudio, the journal, the calendar writer or EventKit. Completion-by-elapsed-time is an explicit <code>flushExpired(at:)</code> call rather than an internal timer.</p>
+
+  <p>The part I would defend hardest is the <strong>enforcement mechanism</strong>, which is one line of <code>Package.swift</code>:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">Package.swift</span></div>
+<pre><code>// SessionEngine depends on Support and NOTHING else. Ever.
+.target(name: "SessionEngine", dependencies: ["Support"]),</code></pre>
+  </div>
+
+  <p>Reaching for the clock inside the engine is therefore a <strong>compile error rather than a review comment</strong>. A clock protocol injected into an impure engine was the obvious middle road and I rejected it: it leaves the door open to the engine acquiring I/O later, and the whole test strategy rests on that door being shut. The dependency edge is what makes the guarantee durable instead of aspirational — the ADR recording it exists mostly so that a future me, who will find adding <code>Date()</code> there entirely harmless-looking, is told otherwise.</p>
+
+  <p>The payoff is the whole rule set exercised over synthetic timelines that would take hours to live through:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">swift test</span></div>
+<pre><code>✔ Test "a mute toggle does not split one call into two events" passed
+✔ Test "draining twice does not write the same session twice" passed
+✔ Test "a pending session is written on the next startup, not duplicated" passed
+✔ Suite "Journal-before-calendar ordering (AC7)" passed
+✔ Test run with 437 tests in 100 suites passed after 1.019 seconds</code></pre>
+  </div>
+
+  <p>The concurrency case that worried me most — a dictation tool interleaving through a 30-minute huddle — is six function calls. Retuning a threshold means editing one struct and rerunning the suite. 6,300 lines of tests against 8,500 lines of source is a ratio I would normally be suspicious of; here it is just what it costs to test timing logic without waiting for time to pass.</p>
+
+  <h2>Two thresholds that only real meetings could set</h2>
+
+  <p>Both defaults were wrong, and both were changed by using the thing rather than reasoning about it:</p>
+
+  <table class="data">
+    <thead><tr><th>Threshold</th><th>Was → is</th><th>What went wrong</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Minimum duration</strong></td>
+        <td>120s → 60s</td>
+        <td>Three genuine Meet calls measured 90s, 95s and 115s. All three were discarded as "not meetings".</td>
+      </tr>
+      <tr>
+        <td><strong>Merge gap</strong></td>
+        <td>180s → 15s</td>
+        <td>A 180-second window merged two consecutive Slack huddles <em>with different people</em> into one 71-minute event.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The second is the more interesting error, because it is asymmetric. Recording two conversations as one is worse than recording one call as two: the first is a false claim about my day, the second is a tidying job. Once framed that way the gap belongs near the bottom of its plausible range, not the middle. The trade-off is explicit and I live with it — muting for longer than 15 seconds ends the session, so a long mute yields two events.</p>
+
+  <p>Invalid configuration values fall back to the default <strong>with a warning</strong> rather than to zero, because a typo'd threshold silently becoming <code>0</code> disables exactly the filtering it was there to configure.</p>
+
+  <h2>A closed allowlist beats a clever heuristic</h2>
+
+  <p>Plenty of things hold a microphone without being meetings: dictation tools, voice memos, a messenger playing a voice note. The first instinct is a heuristic — duration thresholds, mic-hold patterns, something inferential.</p>
+
+  <p>Instead: a closed allowlist of four entries. Slack, Zoom, Teams, and Google Meet in a browser. Anything absent is ignored. Dictation is excluded with no rule and no heuristic, because it was never included.</p>
+
+  <p>Two things make that work in practice. The first is that <strong>the engine holds no global "microphone is busy" state</strong> — sessions are keyed per app and are entirely independent. This is why dictation-during-a-call is correct by construction rather than by special case: the dictation tool is filtered at resolution, and there is no shared state left for it to corrupt.</p>
+
+  <p>The second is that matching is on <strong>bundle ID prefixes, not exact IDs</strong>, and that is not sloppiness. Electron and Chromium apps hold the microphone from a renderer or helper process:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">swift run Probe</span></div>
+<pre><code>com.tinyspeck.slackmacgap.helper     ← Slack's actual mic holder
+com.google.Chrome.helper             ← Chrome's
+us.zoom.caphost                      ← Zoom's capture host</code></pre>
+  </div>
+
+  <p>Prefixes match up to a dot boundary, so <code>com.tinyspeck.slackmacgap</code> catches the helper but not a hypothetical <code>slackmacgapX</code>. A browser additionally needs <code>needsBrowserCheck</code>, which corroborates against the actual tab list — Chrome holding the microphone means nothing until a tab looks like a live call. Firefox is unsupported and permanently so: it exposes no scriptable tab list, so it can never be corroborated.</p>
+
+  <p>The failure mode of a closed allowlist is an app quietly changing its bundle ID, which would look identical to "you had no meetings today". So unmatched microphone use is appended to <code>unlisted.jsonl</code>. That file exists for one reason: <strong>an allowlist gap should be visible rather than silent.</strong></p>
+
+  <h2>No name is better than a wrong name</h2>
+
+  <p>An event reading <code>Zoom call</code> is nearly worthless three weeks later. The useful version names who it was with. There are two routes to that, and one trap.</p>
+
+  <p>The route that works beautifully applies to exactly one app: Slack titles its huddle window <code>Huddle: @Someone</code>, so reading the window title (via Accessibility) turns an ad-hoc huddle into <code>Slack huddle — Tushar Yadav</code>. Every other conferencing app exposes no useful window title whatsoever.</p>
+
+  <p>So everything else is named from the matching calendar invite — and this is where the trap is. Plain time-overlap matching is not merely imprecise, it is <em>actively harmful</em>, and it is the easy thing to write. Measured against my real calendar: <strong>every single recorded session overlapped a day-spanning room booking</strong> called "Room for Deployment/Discussions" with ten attendees on it. Several also overlapped a personal "Lunch" block. Naive matching would have confidently labelled every call I take with the same ten people.</p>
+
+  <p>The matcher therefore <em>rejects</em> candidates rather than ranking them loosely. An event is not a viable match if it is all-day, has no attendees (a personal block, not a meeting), runs longer than four hours (a room booking, which swallows everything inside it), or is someone else's meeting I merely have visibility of. What survives must also <strong>start within 15 minutes of the call</strong> — the strongest available signal, where duration is a weak one, since a two-minute appearance in a thirty-minute meeting is a legitimate match. Closest start wins; ties break toward closest duration, which separates a 30-minute invite from a 3-hour one starting at the same moment.</p>
+
+  <p>One more rule, small and load-bearing: the attendee list <strong>excludes me</strong>. That is what makes a one-to-one identifiable by the other person's name — with several people the event takes the meeting's own title, because listing four attendees in a calendar title is unreadable and picking one is arbitrary.</p>
+
+  <p>When nothing survives, the event is named <code>Zoom call</code> and stays that way. The governing principle is that <strong>no name is better than a wrong name</strong>, and a calendar full of confidently wrong attributions is worse than one with some blanks.</p>
+
+  <h2>Rounded to the quarter hour, and the call that rounds to nothing</h2>
+
+  <p>A call starts when the microphone opens — 1:58, 2:03 — but a calendar is read by people, and "2 to 3" beats "1:58 to 3:09". Both ends round to the <strong>nearest</strong> quarter.</p>
+
+  <p>Nearest, not outward. Always expanding would inflate every meeting by up to half an hour and turn a day of short calls into a day that looks full.</p>
+
+  <p>Rounding is anchored to the containing hour in the <strong>local calendar</strong>, not to absolute epoch seconds. Every current time zone is offset by a whole number of quarter hours, so epoch arithmetic happens to agree — but it agrees by coincidence, and in a zone offset by 5:53 it would round to times no clock displays. Getting that right costs one line and removes a class of bug that would have been unfindable.</p>
+
+  <p>Which leaves the case I like most. <strong>A call too short for a quarter collapses to a single point:</strong> 12:59 to 13:03 rounds to 13:00 at both ends. Such an event cannot be written — an event needs an end after its start — so the sheet offers <strong>Discard</strong> instead. Two alternatives were tried and both were worse: pushing the end to the next quarter reported a three-minute call as fifteen minutes, and keeping the raw times made the app's one rounding rule inconsistent for exactly the calls least worth keeping. A range that rounds to nothing is the app saying the call was too short to be worth a quarter of an hour, and Discard is the honest response to that.</p>
+
+  <p>Discard has a nice asymmetry in it. It removes the meeting from the app and deletes its event, after confirmation — but <strong>the journal keeps the record, marked discarded</strong>. The microphone genuinely was held; what I rejected was the meeting being <em>reported</em>, which is a different claim from it not having happened.</p>
+
+  <p>The journal always keeps what was actually observed. Only the calendar event gets the tidied times, with the original shown struck through above the editable fields — and only when rounding genuinely moved something, rather than printing the same time twice for a call that already started on a quarter.</p>
+
+  <h2>Writing to a calendar exactly once</h2>
+
+  <p>Everything about calendar writing is shaped by the fact that a duplicate event is a real, visible, annoying bug, and the app runs unattended.</p>
+
+  <p>The append-only journal is the idempotency source of truth, and it is written <strong>before</strong> the calendar — an ordering with its own test suite. A session interrupted mid-write is picked up on the next launch and written once, not twice. Pressing "add" twice cannot create two events. Turning automatic adding back on backfills every meeting journalled while it was off, rather than silently applying only to future calls.</p>
+
+  <p>The constraint I set and did not relax: <strong>it never touches an event it did not create.</strong> It adds events, reads them, and can retitle, retime or delete the ones it wrote — identified by the event identifier stored in its own journal at write time, which is also why events written under the app's old name are still recognised as its own. Someone else's event is never modified or deleted, ever.</p>
+
+  <p>The reverse case is handled too, and is the one people actually hit. Delete a written event from Calendar and the app notices on the next refresh, drops the tick, and offers to add it again — but <strong>will not re-add it on its own</strong>, because deleting it was a decision, not an accident to be helpfully undone.</p>
+
+  <p>The destination is chosen by the user and nothing is written until it is, because it is a privacy decision that is genuinely theirs to make: a local "On My Mac" calendar never leaves the machine, iCloud is personal but syncs to Apple, and a work account is the most useful place to reconstruct a working week <em>and is visible to colleagues</em> — with event titles that include who the call was with. The app never creates a calendar, and never writes anywhere it was not pointed.</p>
+
+  <p>Similarly, the calendars shown on the timeline start <strong>unticked</strong>. The alternative default, showing everything, turns granting Calendar access into a dashboard full of every event from every account — which reads as the app having overstepped, and would be right.</p>
+
+  <h2>The line the activity timeline does not cross</h2>
+
+  <p>Alongside meetings, the dashboard shows the day as 96 quarter-hour rows: which app I was using in each block, labelled with the one used most, with a red line at the current time.</p>
+
+  <p>That timeline is <strong>deliberately never written to a calendar</strong>, and the reason is not technical. Dozens of events a day would bury the real meetings — but more than that, a minute-by-minute record of what you used is a materially different privacy proposition from "you were in a call". One is a meeting log; the other is surveillance with your own name on it. It renders in the app's own window, has no export path, and a single block can be added by hand if I want it.</p>
+
+  <p>Three details in that grid took more thought than they look:</p>
+
+  <ul>
+    <li><strong>Idle is idle.</strong> A locked screen or running screen saver counts as nothing frontmost, not as the app that happened to be open. Without that, a Mac left alone overnight reports eight hours of solid activity in whatever was on screen.</li>
+    <li><strong>Durations are derived, not assumed.</strong> A slot's time is divided by its actual sample density — 15 samples in a 15-minute slot makes each worth a minute; 3 samples makes each worth five. Assuming full density would report a slot the app was only alive for part of as if it owned the whole thing.</li>
+    <li><strong>A meeting covers no more grid than it lasted.</strong> It occupies the rows holding its time, so a 3-minute call is not drawn as half an hour, and a 27-minute one that runs 41 seconds past the half hour is not drawn as 45 minutes.</li>
+  </ul>
+
+  <p>There is also an honest hole: <strong>no history from before you install it.</strong> macOS exposes no record of which app was frontmost in the past, so the timeline starts on first run. Past <em>scheduled</em> meetings come from the calendar and so work retroactively, which makes the asymmetry look like a bug and it isn't one.</p>
+
+  <h2>What a rename cannot change</h2>
+
+  <p>The app was called Mac Activity Hub and is now Tick-Tock. Three things kept the old name, because renaming them destroys data or permissions rather than relabelling anything:</p>
+
+  <ul>
+    <li><strong>The bundle identifier</strong> <code>com.shivam.macactivityhub</code>. macOS keys Calendar, Accessibility and Automation grants to it — and <code>UserDefaults</code> too. Changing it means re-granting every permission and losing every setting.</li>
+    <li><strong><code>~/Library/Application Support/MacActivityHub/</code></strong>, which holds every recorded session and every day of activity. Renaming it orphans all of it.</li>
+    <li><strong>Events already on calendars</strong>, still recognised as the app's own — otherwise a past call could be mistaken for a scheduled meeting and used to name a new one.</li>
+  </ul>
+
+  <p>Only <code>CFBundleExecutable</code> was renamed, which is what Activity Monitor displays. A rename is a UI change; identity is not, and the two get confused because they usually look the same.</p>
+
+  <p>Permissions have one more macOS-shaped consequence worth recording. <strong>Grants are tied to an app's code signature</strong>, and ad-hoc signing produces a new signature on every build — so every recompile would look like a new app and silently drop the Calendar and Accessibility grants. Hence a self-signed certificate created in the login keychain, trusted for code signing only, no sudo and no system-wide trust. It exists purely so that rebuilding does not cost you your permissions, and not for distribution at all.</p>
+
+  <h2>Installing it, and why the first launch is a refusal</h2>
+
+  <p>That self-signed certificate has a consequence for anyone else: <strong>macOS refuses the app the first time, and correctly.</strong> It has never been through Apple's notarisation service, because notarisation requires the paid Developer Program. Here is exactly what your Mac sees, and none of it is a defect:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">what Gatekeeper reports</span></div>
+<pre><code>$ spctl --assess --type execute -vv Tick-Tock.app
+Tick-Tock.app: rejected
+origin=Mac Activity Hub Dev
+
+$ codesign -dvv Tick-Tock.app
+Authority=Mac Activity Hub Dev
+TeamIdentifier=not set
+
+$ xcrun stapler validate Tick-Tock.app
+Tick-Tock.app does not have a ticket stapled to it.
+
+$ codesign --verify --deep --strict -v Tick-Tock.app
+Tick-Tock.app: valid on disk
+Tick-Tock.app: satisfies its Designated Requirement</code></pre>
+  </div>
+
+  <p>Rejected, a self-signed authority, no team identifier, no notarisation ticket — the honest signature of software nobody bought a certificate for. Worth weighing before running it, the same as anything else distributed this way. The last two lines are the ones that matter for diagnosis: the signature is <em>intact</em>. That is why you get the ordinary "cannot verify the developer" block, which has an <strong>Open Anyway</strong> button, rather than <em>"Tick-Tock is damaged and can't be opened"</em>, which is the message for a <em>broken</em> signature and has no such button. If you ever see "damaged", the download truncated — fetch it again.</p>
+
+  <div class="callout">
+    <b>The order matters, and this is the part every set of instructions gets wrong.</b> The <strong>Open Anyway</strong> button is <em>created by</em> the blocked launch. It is not a standing setting. Go looking in System Settings first and there is nothing there, which reads as the instructions being wrong rather than as being early.
+  </div>
+
+  <p>So: double-click it and <strong>let it be refused</strong>, clicking <em>Done</em> rather than <em>Move to Trash</em>. Then <strong>System Settings → Privacy &amp; Security</strong>, scroll to the Security section at the bottom, and a line has now appeared offering <strong>Open Anyway</strong>. Authenticate, confirm once more, and that is it — once per Mac, and again per new version you download. The entry does not linger indefinitely, so if it is missing, launch the app again and look immediately.</p>
+
+  <p>On macOS 15 and later that is the <em>only</em> route. Control-clicking an app and choosing <em>Open</em> was removed, so any older instructions describing that simply do not work any more. On a managed work Mac, MDM policy can remove the Open Anyway option altogether — build from source there instead, which sidesteps the whole dance because an app you compiled locally was never quarantined.</p>
+
+  <p>Two hard requirements before any of that, one of which fails in the worst possible way:</p>
+
+  <table class="data">
+    <thead><tr><th>Requirement</th><th>Why</th><th>If you don't have it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Apple Silicon</strong></td>
+        <td>The build ships a single <code>arm64</code> slice</td>
+        <td><strong>Nothing happens at all.</strong> Rosetta cannot help — it translates Intel to Apple Silicon, not the reverse</td>
+      </tr>
+      <tr>
+        <td><strong>macOS 14.4+</strong></td>
+        <td>CoreAudio process objects, the entire detection mechanism</td>
+        <td>Will not run. There is no fallback</td>
+      </tr>
+      <tr>
+        <td>A calendar account</td>
+        <td>Meetings are written through EventKit</td>
+        <td>Runs fine, but has nowhere to write</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The Intel case is the one that bothers me: an <code>arm64</code>-only binary on an Intel Mac fails silently rather than explaining itself. That is a packaging decision I should revisit — a universal binary costs build time and nothing else.</p>
+
+  <p>Declining a permission is never a dead end, which took more work than granting one. The app asks once — re-asking at every login, which it does start at, is nagging — and afterwards a Permissions tab shows what is missing with a button that opens the exact Privacy &amp; Security pane. That matters most for Calendar, which macOS prompts for exactly once and never again, making that button the only way back. Accessibility is stranger still: macOS permits <em>no</em> dialog that grants it, so the "prompt" is only a redirect to System Settings, and the app watches for the moment you flip it.</p>
+
+  <h2>Tech, and where it stands</h2>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">architecture</span></div>
+<pre><code>CoreAudio → AudioProcessKit → MicMonitor → SessionEngine → Journal
+            (C interop)       (listeners)  (PURE logic)  → CalendarWriter
+                                                         → Dashboard</code></pre>
+  </div>
+
+  <p>Swift 6 on SwiftPM, no Xcode project. The split between the two UI frameworks fell out along an honest seam: <strong>AppKit owns the shell</strong> — status item, window lifecycle, the main menu, and a Dock icon that appears only while a window is open — because all of that is exactly the window-management work SwiftUI is worst at on macOS. <strong>SwiftUI owns what is inside the windows</strong>, the dashboard and settings, which is the declarative-list-of-rows work it is best at. It is an accessory app (<code>LSUIElement</code>), so there is no Dock presence until it earns one.</p>
+
+  <p>Ten targets, split so the pure one can be kept pure. Three append-only JSONL files — sessions, unlisted microphone use, and one activity file per day — where a single bad line is skipped rather than poisoning the file, and all of them safe to delete, because the app recreates what it needs.</p>
+
+  <p>Nothing is written to a calendar until you pick a destination, and then only automatically if you also tick <strong>Add them automatically</strong>, which is off by default. With it off the app still detects and journals everything; you add meetings one at a time. Turning it on later backfills what was journalled while it was off.</p>
+
+  <p>Six releases so far, currently <strong>v0.5.0</strong>, in daily use on my own machine. Everything above that reads as a considered design decision was, in practice, a bug I hit first: the merged huddles, the discarded 90-second calls, the ten-attendee room booking attached to every call, the three-minute meeting that could not be saved, and a locked Mac reporting a productive night.</p>
+
+  <p>Licensed <strong>Apache-2.0</strong> rather than MIT, deliberately. MIT would permit taking it, renaming it and republishing it as your own, which is the one thing the licence is here to prevent. Apache-2.0 requires attribution, requires stating what changed, and grants no rights to the name — section 6 covers trademarks, so the code may be reused while "Tick-Tock" may not be reused to describe a derivative. None of which actually <em>prevents</em> copying: a signed binary on someone else's Mac is entirely under their control and can be renamed and re-signed in three commands. What the licence does is make stripping authorship a deliberate act rather than an oversight, which is the most any licence achieves.</p>
+
+  <p>The repository is currently private, so there is no source link or download above — the write-up is the public artefact for now.</p>
+
+  <div class="callout">
+    <b>On the microphone, once more.</b> The detection signal is a CoreAudio property listing which processes hold the mic. There is no audio capture, no transcription, no meeting content, and no microphone permission — not as a policy, but as a property of how it works.
+  </div>
+
+  <div class="next-links">
+    <a href="/projects/activity-hub.html">Tick-Tock on Android →</a>
+    <a href="/projects/sketch-seed.html">Sketch Seed →</a>
+    <a href="/projects/gi-hub.html">gi-hub →</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="/assets/vendor/count.js"></script>
+</body>
+</html>
