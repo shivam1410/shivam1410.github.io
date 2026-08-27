@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>NFC Explorer — what is actually on a hotel key card</title>
+<meta name="description" content="An Android NFC inspection tool built to answer one question about a hotel key card, and the OR-ed OTP byte that explains why no app on earth can NDEF-format it. Memory explorer, lock-bit analysis, guarded writes, and UID-triggered phone actions.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/nfc-explorer.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/nfc-explorer.html">
+<meta property="og:title" content="NFC Explorer — what is actually on a hotel key card">
+<meta property="og:description" content="One OR-ed byte explains why no app can format the card. A fake chip that enforces real silicon semantics, a write guard for damage that cannot be undone, and an exported activity whose guard turned out to be a tautology.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · android · nfc</p>
+  <h1>NFC Explorer — what is actually on a hotel key card</h1>
+  <p class="subtitle">A developer-grade NFC inspection tool for Android — closer to <code>adb</code> than to a consumer tag app. It started as one question about a card I brought home from a hotel, and the answer turned out to be a single byte of OR-ed silicon.</p>
+
+  <div class="meta">
+    <span>Aug 2026</span>
+    <span>v0.18.1 · Kotlin · JDK 17</span>
+    <span>Jetpack Compose · Material 3 · Hilt</span>
+    <span>minSdk 26 · compileSdk 36</span>
+    <span>570 tests</span>
+    <span>MIT</span>
+    <span>built with Claude Code</span>
+    <span><a href="https://github.com/shivam1410/nfc-explorer" target="_blank" rel="noreferrer">source ↗<span class="sr-only"> (opens in new tab)</span></a></span>
+  </div>
+
+  <p>I kept a key card after a stay, the way you do, and pressed it against my phone. Every app I tried said some version of <em>nothing here</em>. NFC Tools found no tag data. Android's own formatter refused. The card plainly worked on a door two days earlier, so the absence was clearly in the reader and not in the card.</p>
+
+  <p>Two questions, then. <strong>What is actually on it, and why does everything refuse to read it?</strong> Both turned out to need a tool that reports bytes rather than interpreting them, so that is what this became — a memory explorer, a lock-bit decoder, a guarded writer, and an exporter, generalised from the one card that prompted it.</p>
+
+  <h2>The dump, and the byte that explains everything</h2>
+
+  <p>The card is a MIFARE Ultralight: 16 pages of 4 bytes, 64 bytes in total, of which pages <code>04</code>–<code>0F</code> are user data. Reading it needs reader mode with <code>FLAG_READER_SKIP_NDEF_CHECK</code>, because the platform's NDEF probe is precisely the thing that finds nothing here and gets in the way.</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">card A — 16/16 pages read</span></div>
+<pre><code>PAGE  HEX            ASCII  ACCESS
+00    04 0E 66 E4    ··f·   hardware read only   SN0 SN1 SN2 BCC0
+01    A2 F0 7B 81    ··{·   hardware read only   SN3..SN6
+02    A8 48 00 00    ·H··   lock control         BCC1, LOCK0=00, LOCK1=00
+03    46 0D AE 11    F···   otp one way          &lt;-- NOT an NDEF capability container
+04    E2 42 1B 5E    ·B·^   writable
+05    36 56 3A 96    6V:·   writable
+06    CA C7 C4 88    ····   writable
+07    C2 BD D7 19    ····   writable
+08    67 03 03 FC    g···   writable
+09    4D D4 BF 32    M··2   writable
+0A–0F 00 00 00 00    ····   writable</code></pre>
+  </div>
+
+  <p>Three findings, in ascending order of interest.</p>
+
+  <p><strong>The card is not locked. At all.</strong> <code>LOCK0</code> and <code>LOCK1</code> are both <code>0x00</code>: no lock bit set, no block-locking bit set, every user page still writable, and the lock bits themselves still free to change. The obvious hypothesis — the hotel locked the tag — is simply false.</p>
+
+  <p><strong>There is no NDEF capability container.</strong> An NDEF-formatted Type 2 tag carries its CC in page <code>03</code>: <code>E1 10 06 00</code> — magic <code>E1</code>, version 1.0, 48 bytes, read/write. This card holds <code>46 0D AE 11</code> there. No CC, so no NDEF, so nothing whatsoever for an NDEF-oriented reader to show you. Every app that reported an empty card was telling the truth about the only thing it knew how to look for.</p>
+
+  <p>And then the part I actually enjoyed, which is <strong>why <em>formatting</em> fails too</strong>. The capability container has to live in page <code>03</code>, and page <code>03</code> is OTP — one-time programmable. Its bits are <strong>OR-ed on write</strong>: they can be set, never cleared. So writing a valid CC over what is already there does not replace it. It merges with it:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">what formatting this card would actually produce</span></div>
+<pre><code>  46 0D AE 11        what the issuer wrote
+| E1 10 06 00        the NDEF capability container
+= E7 1D AE 11        magic byte E7, not E1 — invalid, and irreversible</code></pre>
+  </div>
+
+  <p>The result is not a formatted tag. It is a permanently corrupted OTP page with a magic byte that means nothing, and there is no command, key or factory reset that walks it back. <strong>Android will not do that, and is right not to.</strong> This card can never be NDEF-formatted by any app on any phone — that is a property of the silicon combined with what the issuer wrote, not a limitation of the tool you happened to try.</p>
+
+  <p>The remaining 24 bytes in pages <code>04</code>–<code>09</code> are high-entropy with no ASCII, no TLV structure and no repetition — consistent with an encrypted or MAC'd credential validated against a door controller, rather than a plaintext room number. Which answers the practical question: the card <strong>cannot</strong> be reused as a room key, because the UID is fixed in silicon and the credential is checked elsewhere. It <strong>can</strong> be reused as a raw data tag, since pages <code>04</code>–<code>0F</code> are wide open — as long as you accept that it will never speak NDEF, and that overwriting pages <code>04</code>–<code>09</code> destroys the room credential for good.</p>
+
+  <p>Both check bytes validate — BCC0 stored <code>E4</code> computed <code>E4</code>, BCC1 stored <code>A8</code> computed <code>A8</code> — which is what makes the dump evidence rather than an anecdote. The UID from anticollision agrees with the UID stored in the pages, so this is a clean read, not a partial or corrupted one.</p>
+
+  <h2>Absence is never rendered as a zero</h2>
+
+  <p>That dump is only worth anything if every line in it is true, which turns out to be a design constraint rather than a coding one. Four invariants, each with tests attached:</p>
+
+  <ul>
+    <li><strong>An unread page is not a page of zeros.</strong> Unread bytes are <code>null</code>, so they cannot be printed as <code>00 00 00 00</code> — indistinguishable from a page that genuinely holds zeros. The JSON export emits <code>"hex": null</code>; the text export emits <code>??</code>. On this card, pages <code>0A</code>–<code>0F</code> really are zeros, and that claim only means something because the tool is incapable of saying it by accident.</li>
+    <li><strong>Partial results are first class.</strong> A tag pulled away mid-dump produces a report, not an error. The stride that was in flight is <code>TAG_LOST</code> — it was attempted; everything after it is <code>NOT_ATTEMPTED</code> — it never was. Those are different facts and they are stored as different facts.</li>
+    <li><strong>Unconfirmed is stated, not rounded off.</strong> Android reports <code>TYPE_ULTRALIGHT</code> for MF0ICU1, Ultralight EV1 and every NTAG21x alike, so chip geometry reports a safe floor with <code>geometryConfirmed = false</code> rather than naming a chip that ATQA and SAK cannot distinguish. NXP's own TagInfo said MF0ICU1 and is almost certainly right; this tool still will not assert it without a <code>GET_VERSION</code> probe.</li>
+    <li><strong>Colour never carries a verdict alone.</strong> Every access verdict is also stated in words, because a red cell is not a diagnosis.</li>
+  </ul>
+
+  <h2>There is no NFC in the Android emulator</h2>
+
+  <p>This one fact shapes the entire architecture, so it is worth stating plainly: <strong>no emulator can present a tag.</strong> There is no shadow, no mock, no host-side substitute. Worse, the framework classes are terminal — <code>android.nfc.Tag</code> and <code>MifareUltralight</code> are final, constructed by the platform from a binder parcel, and offer no seam at all.</p>
+
+  <p>So the naive design, where decoders call <code>MifareUltralight</code> directly, makes every correctness claim in the app depend on a physical card being physically present. Bit-level logic would be "verified" by holding a tag against a phone and reading the screen. That is a demonstration, not a test: it cannot run in CI, cannot cover a fully-locked tag without permanently locking a real one, and cannot reproduce a mid-read tag loss on demand.</p>
+
+  <p>All tag I/O therefore sits behind <code>domain/transport/TagTransport</code>, and the suite drives a <code>FakeUltralightTransport</code>. The load-bearing decision is not that the fake exists — it is that <strong>the fake enforces the chip's real semantics rather than permitting everything</strong>: <code>READ</code> wraps past the last page, UID pages reject writes, lock and OTP bytes are OR-ed so bits set but never clear, and a locked page NAKs. A permissive stub would let every test pass while real hardware failed, which is exactly the failure mode the seam exists to prevent.</p>
+
+  <p>Two details make it hold. The transport defines <em>its own</em> exception types, because the read pipeline must distinguish "the tag left the field" from "the tag refused" to assign per-page status, and it cannot import <code>android.nfc.TagLostException</code> to do it. And the fake and the decoder derive lock state <strong>independently</strong>, so the lock tests cross-check two separate implementations against each other rather than one implementation against its own assumptions.</p>
+
+  <p>The rule is enforced by the build, not by discipline:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">DomainPurityTest</span></div>
+<pre><code>fails the build on any android.* or androidx.* import under domain/
+— and tests its own detector, so it cannot pass vacuously</code></pre>
+  </div>
+
+  <p>That last clause matters more than it looks. A purity checker that silently stops checking is worse than no checker, because it reads as a guarantee. Injecting an <code>android</code> import is part of the suite, and the detector has to notice.</p>
+
+  <p>I did consider Robolectric. It ships no meaningful NFC shadow, so using it would mean writing the same fake anyway, plus a heavyweight test runtime, plus the pretence of testing the framework. Strictly worse. Instrumented tests were kept as a complement for the I/O path, never as a substitute — they need a physical tag per run and cannot cover destructive states without destroying tags.</p>
+
+  <h2>Writes that cannot be undone</h2>
+
+  <div class="callout warn">
+    <b>Some NFC writes are irreversible in hardware.</b> Not "hard to undo" — there is no key, no unlock command, no factory reset. Pages <code>00</code>–<code>01</code> hold the UID and are never writable. Page <code>02</code> holds lock bytes whose bits are OR-ed, and a block-locking bit permanently freezes whether a page is lockable at all. Page <code>03</code> is OTP, also OR-ed, and writing it is what makes a tag permanently un-NDEF-formattable — as the arithmetic above shows.
+  </div>
+
+  <p>An app that can do that needs its safety to be the most boring, most exhaustively tested thing in the codebase. So <code>WriteGuard</code> is a pure function of <em>page index, lock state and expert mode</em> — no I/O, no clock, no configuration — and the payload is checked for width only, so no caller can smuggle a different outcome through the bytes. That makes every branch exhaustively testable, and the tests <strong>sweep</strong> all pages × lock states × expert mode rather than sampling them.</p>
+
+  <p>Two rules hold unconditionally, and they are the interesting ones:</p>
+
+  <ul>
+    <li><strong>Expert mode can only turn <code>RequiresExpertMode</code> into <code>Allowed</code>.</strong> It never touches a <code>Blocked</code>. There is no flag anywhere that unlocks the UID pages, because there is no state of the world in which writing them is possible.</li>
+    <li><strong>An unknown lock state is never writable.</strong> If page <code>02</code> could not be read, everything is refused — user pages included. Guessing would either invite a write that silently fails or one that unexpectedly succeeds, and setting lock bits from an unknown starting state could permanently close pages the app never even managed to read.</li>
+  </ul>
+
+  <p>Around that pure core, four procedural rules that exist because the guard being correct is not the same as the write being safe:</p>
+
+  <ol>
+    <li><strong>Lock state is re-read from the tag inside the write session</strong>, never carried over from an earlier scan, which could be stale.</li>
+    <li><strong>Every write is followed by a read-back.</strong> Success is demonstrated, not assumed — and on OTP or lock pages a write can legitimately succeed while storing something <em>different</em>, which the result reports rather than hides. That is the OR-ing again, and it is the one case where "the write succeeded" and "the bytes you asked for are on the card" are not the same sentence.</li>
+    <li><strong>Writing requires arm-then-tap.</strong> Arming <em>is</em> the confirmation step, because a tag is only in range for a moment and a dialog cannot be answered with a card held to the back of a phone. The exact bytes are shown before arming, and any edit to the payload or range disarms.</li>
+    <li><strong>Expert mode resets to off on every launch</strong> and is never persisted. A dangerous mode you enabled last Tuesday should not still be on.</li>
+  </ol>
+
+  <p>One more thing the risk model gets right: the acknowledged risk <em>travels with the approval</em>, so enabling expert mode does not make the danger invisible — the UI keeps warning even once the write is permitted.</p>
+
+  <p>The device proof was deliberately taken on a <em>second</em> card from the same provider, so that a mistake could not destroy the read evidence. It wrote the text <code>shivam</code> to pages <code>04</code>–<code>05</code>, read it back byte-for-byte, and left pages <code>00</code>–<code>03</code> untouched: no lock bit set, no OTP bit set, expert mode never enabled. The zero padding in page <code>05</code> is correct rather than a bug — a page is the smallest writable unit, so a six-byte payload necessarily occupies eight.</p>
+
+  <h2>A card that can never hold NDEF, doing useful work</h2>
+
+  <p>Here is the pleasing consequence of everything above. Two unlocked cards that can never be NDEF-formatted are, from any normal app's point of view, junk. But an action does not need to be stored <em>on</em> the tag — it only needs the tag's UID, which every card broadcasts to every reader for free.</p>
+
+  <p>So: assign an action to a UID, tap the card with the app closed, and the phone does the thing. Launch an app, open a URI or deep link, send an explicit intent, a media command, a WhatsApp message, a Toggl timer. No NDEF, no writing to the card at all, and — worth noting — <strong>no new runtime permission</strong>. Listing installed apps for the picker uses a <code>&lt;queries&gt;</code> manifest declaration, which is a visibility declaration rather than the restricted <code>QUERY_ALL_PACKAGES</code>.</p>
+
+  <p>Android has no background NFC listener, so the only way to run code on a tap is an exported activity with an NFC intent filter, which then finishes without drawing anything. That sentence contains the whole security problem, and it took three passes to get right.</p>
+
+  <h2>The guard that was a tautology</h2>
+
+  <p>An exported activity that executes stored intents is an attack surface, and I knew that when I wrote it. <code>TagActionDispatch.shouldAct</code> took three conditions described as "necessary, none sufficient", and the suite swept all eight combinations. It looked thorough. At the only call site, the activity did this:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">TagActionActivity — the bug</span></div>
+<pre><code>val uid = tag?.id?.let(ByteBlock::copyOf)
+if (uid == null) { finish(); return }
+...
+shouldAct(intentAction = intent?.action, hasTagExtra = true, assignment = assignment)</code></pre>
+  </div>
+
+  <p><code>hasTagExtra = true</code> restates the null check three lines above it. It can never be <code>false</code>. So of three conditions only two could ever vary in production, and the exhaustive sweep gave me full confidence over a parameter carrying no information whatsoever. The KDoc called it "the part a hostile caller cannot fake". The KDoc was wrong.</p>
+
+  <p>Not theoretically wrong, either. From an ordinary third-party uid:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">adb — starting the trigger with a spoofed action</span></div>
+<pre><code>$ adb shell am start -n dev.shivam.nfcexplorer/.TagActionActivity \
+    -a android.nfc.action.TECH_DISCOVERED
+
+ActivityTaskManager: START u0 {act=android.nfc.action.TECH_DISCOVERED
+  cmp=dev.shivam.nfcexplorer/.TagActionActivity} with LAUNCH_MULTIPLE
+  from uid 2000 (com.android.shell) result code=0
+
+W/NfcExplorer: [4] trigger: trigger invoked without a tag; ignoring</code></pre>
+  </div>
+
+  <p>The activity started, from a caller that is not the NFC stack, with a copied action string. The only thing that stopped it was the absence of a <code>Tag</code> — and <code>android.nfc.Tag</code> is a <code>Parcelable</code> with a public <code>CREATOR</code>, so a caller can construct one carrying any UID it likes. The guard reduced to <em>does the caller know a UID the user configured?</em>, and a UID is shouted in the clear by every tag to every reader.</p>
+
+  <p>The fix is to find the one signal in that intent which cannot be forged in software. <code>TagPresence.check</code> opens a connection and reports whether the tag <em>answered</em>. The handle inside a <code>Tag</code> is issued by the NFC service for a live discovery session; a handle that was never issued is not in that table, so a forged parcel cannot be connected to. You can fake the description of a tag. You cannot fake a tag that replies.</p>
+
+  <p>Fixing the instance is not the same as removing the class, so two supporting changes. <code>shouldAct</code> now takes a <code>TagPresence.Answer</code> rather than a <code>Boolean</code> — <strong><code>true</code> no longer compiles there</strong>, and a hand-written <code>Answer.Live</code> is a visible claim rather than a plausible-looking flag. That matters specifically because the activity has no unit test, so nothing else would catch the regression. And the answer carries the <em>cause</em> of a refusal, because the trigger has no UI: a tap that silently does nothing must be explainable from the log afterwards, and "left the field" points somewhere completely different from "speaks no technology this app can open".</p>
+
+  <p>What is still open, deliberately: <strong>a cloned UID passes.</strong> A clone is a genuinely live tag and presence cannot tell it from the original. That is inherent to identifying tags by UID — the same property MacroDroid and Tasker rely on — and is not fixable at this layer. The bound on the damage is the honest part: an attacker can only replay an action <em>the user configured themselves</em>. They cannot introduce a new one.</p>
+
+  <p>The cost is a connection attempt on every tap, including taps that do nothing, and a card whipped away in the same instant it was discovered will fail it. Accepted, because the failure mode is "nothing happened", it is logged with a cause, and a second tap fixes it — whereas the alternative is a guard that cannot tell a tap from a hostile intent. Device evidence later settled the open question: no refusals on ordinary taps, so the check is affordable and the trade stands.</p>
+
+  <div class="callout">
+    <b>Three reviews, three times the worst finding was in the layer deciding <em>when</em> logic runs</b> — not in the logic itself. The bit-level decoders, which are the scary-looking part, have been fine throughout. What bites is the plumbing around them: a parameter that cannot vary, a theme with a contract, a null check standing in for an authentication check.
+  </div>
+
+  <h2>The crash that had been waiting since the file was written</h2>
+
+  <p>The presence check immediately exposed something else. First real tap of an assigned tag in the field: a buzz, then <em>"NFC Explorer keeps stopping"</em>.</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">logcat</span></div>
+<pre><code>java.lang.IllegalStateException: Activity {…TagActionActivity}
+    did not call finish() prior to onResume() completing
+    at android.app.Activity.performResume(Activity.java:9516)</code></pre>
+  </div>
+
+  <p><code>Theme.NoDisplay</code> is not merely "draw nothing". It is a <em>contract</em> that <code>finish()</code> happens before <code>onResume()</code> returns, and the platform enforces it by throwing. The trigger has to read the assignment store before it knows whether to act, which suspends, so <code>finish()</code> always landed after <code>onResume</code>.</p>
+
+  <p>That was latent from the moment the activity was written. The presence check did not cause it — it widened the pre-suspension window enough to make it fire every single time. The reason it went unseen is the interesting bit: <strong>every test of this activity had used a launch with no tag</strong>, which returns and finishes synchronously. The one path that satisfies the contract was the only path anyone had exercised. The fix is a translucent theme instead: same invisibility, no such contract. Verified by launching the trigger over the app drawer and watching the drawer stay fully visible — <code>Displayed … +243ms</code>, no frame, empty crash buffer.</p>
+
+  <p>The tag exchange also moved to <code>Dispatchers.IO</code>, which it should have been regardless of the crash. A blocking NFC exchange on the main thread is wrong even when it works.</p>
+
+  <h2>Driving an app that has no automation API</h2>
+
+  <p>The action I actually wanted was <em>tap the card on the nightstand, start sleep tracking</em>. Sleep Cycle publishes no automation API: no documented intent, no URL scheme, no Tasker plugin, no Assistant action. So this became an exercise in reading an APK and writing down what is genuinely reachable — including, importantly, the routes that look promising and are not.</p>
+
+  <p><strong>Starting</strong> is easy once you find it: an exported activity, no permission, action <code>com.northcube.sleepcycle.STARTUP_ALARM</code>. Any app may launch it, and it starts a real session — foreground service up, ongoing notification showing — and it works with the phone locked.</p>
+
+  <p><strong>Knowing whether a session is running</strong> has exactly one trustworthy source, the ongoing notification, and one trap. Match on the <strong>channel id</strong>, never the notification text: channel ids are chosen by developers and never translated, while "Analysis in progress" only matches on an English phone. And it must be read live rather than remembered, because Sleep Cycle ends the session itself each morning when the alarm fires — after which any flag the automation stored still says "running" and the toggle is inverted from then on. A remembered boolean drifts within a day.</p>
+
+  <p><strong>Stopping</strong> has no intent at all, and the four routes that ought to work do not:</p>
+
+  <table class="data">
+    <thead><tr><th>Route</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>ACTION_STOP_ALARM</code> to the sleep service</td><td>Silences a ringing alarm only. Session keeps running.</td></tr>
+      <tr><td>Firing <code>STARTUP_ALARM</code> again</td><td>No toggle. Opens the live sleep screen.</td></tr>
+      <tr><td>Notification action buttons</td><td>There are none — only a content intent.</td></tr>
+      <tr><td>Forging the wear "session end" message</td><td>Rejected silently.</td></tr>
+    </tbody>
+  </table>
+
+  <p>The wear route is worth spelling out because it looks like the answer. <code>ConnectedWearService</code> is exported with no permission, and the app clearly has a clean session-stop path behind it. Sending that message locally produces <strong>no app-side log at all</strong>: <code>WearableListenerService</code> verifies the caller is Google Play Services and drops everything else before the app's own code runs. There is no way through it from an ordinary uid.</p>
+
+  <p>Which leaves the slider on the sleep screen, and a gesture. Two things were established the hard way. <strong>A smooth swipe does not work</strong> — an interpolated <code>input swipe</code> was tried repeatedly and the session kept running; what works is a press that dwells and then moves in discrete increments, the shape of a real finger. And <strong>the travel must be long</strong>: a stepped drag ending a third of the way up did nothing, and the same drag continued to roughly a third of the display height ended the session. Hence a preset storing screen <em>ratios</em> rather than pixels.</p>
+
+  <p>Also: <strong>a drag is blind.</strong> It lands on whatever is frontmost. During this investigation an unrelated app took the foreground and silently absorbed several drags aimed at Sleep Cycle, which looks exactly like the gesture not working. <code>DragGesture.requireForegroundPackage</code> exists because of that hour.</p>
+
+  <p>The part I would defend is that <em>none of this is a Sleep Cycle code path</em>. It is expressed in a general action vocabulary, and Sleep Cycle is a preset composed from it:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">the preset, in the general vocabulary</span></div>
+<pre><code>WhileNotificationShowing(com.northcube.sleepcycle, CHANNEL_SLEEP_NOTIFICATION)
+  ├─ absent  -> SendIntent(STARTUP_ALARM)
+  └─ showing -> Steps
+                 ├─ SendIntent(STARTUP_ALARM)   raise the sleep screen
+                 └─ DragGesture(0.5, 0.805 -> 0.5, 0.454, guarded on the package)</code></pre>
+  </div>
+
+  <p>Any other app with a start intent and a slide-to-stop control is describable the same way without new code. The notification-reading and gesture-dispatch services both require grants the user makes by hand in system settings, and both are inert until then — the notification probe reports <code>Unavailable</code> rather than guessing "not running", which is the difference between a wrong answer and no answer.</p>
+
+  <p>Everything above was read out of one APK version and confirmed on one device. The gesture in particular can break on any update, and the doc says so.</p>
+
+  <h2>Two integrations, and where a secret lives</h2>
+
+  <p>A tag that starts a Toggl timer needs an API token, which is the first genuine credential in the app. It goes in <code>EncryptedSharedPreferences</code> under a key held in the Android Keystore — a key that never leaves secure hardware, cannot be read by this app or any other, and is destroyed on uninstall.</p>
+
+  <p>The comparison that makes the point is the one this app is otherwise all about: <strong>a MIFARE Ultralight page has no read authentication at all.</strong> Anything written to a tag is readable by any phone that touches the card, silently and without trace. A tag is the worst possible place for a secret, and knowing precisely why is a side effect of having built the memory explorer.</p>
+
+  <p>The cost is stated rather than discovered: because the key stays on the device, an encrypted token <em>cannot</em> be restored onto a new phone from any backup. The token is entered once per device. That is what safe costs here.</p>
+
+  <p>The wire protocol lives in a pure object, separate from the HTTP call, specifically so the parts that fail with an unreadable <code>403</code> get unit tests. Toggl's Basic auth is the classic trap: <strong>the token is the username and the literal string <code>api_token</code> is the password</strong>, not the other way round, and swapping them produces an indistinguishable authentication failure. The workspace is fetched from <code>/me</code> rather than typed, because the token already implies it — asking was the last thing the feature made the user look up by hand.</p>
+
+  <p>The WhatsApp action has the same shape of problem: <code>wa.me</code> links fail <em>silently</em> and specifically. A number carrying <code>+</code>, spaces or dashes opens an error page rather than a chat, and an unencoded message loses everything from the first <code>&amp;</code> onward. Both are bugs that surface only on the one tag someone actually uses, so the rules are pure functions with tests rather than string handling at the call site. Auto-send also has to accept WhatsApp <em>Business</em>, which is a separate package with its own copy of every view id — matching only <code>com.whatsapp</code> meant the chat opened, the message sat there, and nothing was pressed. Send is found by view id first because ids are never translated, with the accessibility label as fallback, because that label is English and matches nothing on a translated install.</p>
+
+  <h2>Sync, and the deletion that kept coming back</h2>
+
+  <p>Assignments sync through the user's own Google Drive app-data folder, and the merge is the part where a sync quietly eats someone's work. The failure that matters is not a crash — it is a tag silently reverting to what it pointed at last week, on a device you were not looking at.</p>
+
+  <p>So the rule is <strong>per assignment, not per document</strong>. Whole-document last-write-wins means editing one tag on a phone and a different tag on a tablet loses one of the two edits outright, even though they never touched the same thing.</p>
+
+  <p>And deletions have to participate like any other edit, which is what <strong>tombstones</strong> are for. A deleted assignment is kept as a marker with a timestamp and competes on the same newest-wins rule, because an absent row is indistinguishable from a row the other device has never seen — so union-by-newest restores whatever you just deleted. This is not hypothetical: it happened within an hour of switching sync on. Nothing special-cases tombstones; a tombstone beats an older edit and loses to a newer one, which is simply what "the most recent thing the user did wins" means when one of the things is a deletion.</p>
+
+  <p>Ties go to local, on the grounds that identical timestamps almost certainly mean the same edit round-tripping, and preferring the copy already here avoids a pointless write-back.</p>
+
+  <p>Retention answers a different question from storage, and getting them to agree took a bug first. What is <em>kept on disk</em> is what is <em>shown to the user</em> — taps and scans; diagnostics explain a failure while it is happening and are noise by morning. What is <em>uploaded</em> is narrower still: <strong>taps only.</strong> On the phone, scan detail explains why the card in your hand behaved oddly this morning; in the cloud the question is what a new phone should be handed, and the answer is what your tags did — not page-level forensics of a card you were holding on a device you no longer own.</p>
+
+  <p>Two separate bounds rather than one, for a reason I like: a single scan writes a line per page while a tap writes two, so under one shared limit, dumping a card's memory once would evict weeks of tap history. The history worth keeping, evicted by the history worth glancing at.</p>
+
+  <h2>Tech, and where it stands</h2>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">dev.shivam.nfcexplorer</span></div>
+<pre><code>domain/          pure Kotlin — zero android.* imports, enforced by DomainPurityTest
+  model/         ByteBlock, TagIdentity, ChipProfile, MemoryDump, LockAnalysis
+  transport/     TagTransport / UltralightTransport — the seam
+  decoder/       UID/BCC, static lock bits, chip profile, memory rendering
+  writer/        WriteGuard, PageEncoder
+  action/        TagAction vocabulary, TagPresence, dispatch
+  usecase/       ReadTag, WritePage, WritePages
+data/            Android adapters, DataStore, Keystore, Drive, Toggl
+ui/              Compose Material 3
+di/              Hilt
+
+ui -> domain &lt;- data</code></pre>
+  </div>
+
+  <p>Single Gradle module, Clean Architecture enforced by package boundary rather than by module count — <code>domain</code> depends on nothing but the Kotlin and JVM standard libraries, which is exactly what keeps it testable without a device. Kotlin on JDK 17, <code>minSdk 26</code>, <code>compileSdk 36</code>, Compose with Material 3, Hilt with KSP, currently <strong>v0.18.1</strong> at version code 43.</p>
+
+  <p><strong>570 test functions across 42 test files</strong> — roughly 8,600 lines of tests against 13,600 lines of source — all running on the JVM with no hardware. They cover UID and BCC arithmetic, every documented lock and block-lock bit, page-access classification, <code>READ</code> wrap-around, memory rendering, the write guard swept across all pages × lock states × expert mode, page encoding, batch writes, the session logger under concurrent writers, JSON escaping, the null-versus-zeros export rule, the sync merge, the Toggl auth header, version comparison, and both view models.</p>
+
+  <p>Linting is Detekt, chosen after ktlint was tried and reverted. ktlint's default ruleset produced <strong>628 findings, of which 5 were real</strong>: 479 were pure wrapping and signature preference, and 29 flagged every <code>@Composable</code> for being PascalCase — which is the correct Compose convention. Detekt targets code smells rather than formatting, so it does not fight the framework's naming.</p>
+
+  <p><strong>What the tests do not cover</strong> is Compose screens and Hilt wiring, verified on-device instead. That exemption is not free, and the number is the honest part: a single visual inspection pass found <strong>eleven presentation defects a green suite could not see</strong>. A test suite tells you the bytes are right. It does not tell you the screen is legible.</p>
+
+  <p>Version comparison earned its own pure module for a small, characteristic reason — release tags in this repo are not bare semver (<code>sleep-cycle-toggle-v0.1.0</code> is a real one), so the numeric run is extracted rather than assumed, and anything yielding no digits is treated as <em>uncomparable</em> rather than guessed at. Guessing means either nagging about an update that does not exist or hiding one that does.</p>
+
+  <p>The app requests three permissions and no more: <code>NFC</code>; <code>INTERNET</code>, for one unauthenticated GET against the GitHub releases API and the Toggl and Drive calls; and <code>REQUEST_INSTALL_PACKAGES</code>, which hands a downloaded APK to the system installer — Android still shows its own confirmation screen and the user must separately have allowed installs from this app. The notification-reading and accessibility services are user-granted by hand and inert until then.</p>
+
+  <p>Currently it models <strong>MIFARE Ultralight MF0ICU1</strong> in full. MIFARE Classic, DESFire, NTAG21x and IsoDep are not started, and neither are NDEF decoding, a raw transceive console or a hex editor. The type system is built so other chips slot in behind <code>ChipProfileResolver</code> and the transport interface without reshaping the domain — which is the actual return on ADR 0001, beyond the tests.</p>
+
+  <p><strong>It needs a physical Android device with NFC.</strong> That is not a preference, and it is the one requirement no amount of architecture removes — the seam means the <em>logic</em> is testable without hardware, not that the app is usable without it.</p>
+
+  <p>Licensed <strong>MIT</strong>, with one thing worth saying plainly given what this app does: it writes to NFC tags, and some of those writes are physically irreversible. OTP and lock bits can be set but never cleared, so a mistake here is not undone by reinstalling. The write path guards against that and explains itself before acting — but the licence's "as is, without warranty" applies to your tags as much as to the code.</p>
+
+  <div class="next-links">
+    <a href="/projects/sketch-seed.html">Sketch Seed →</a>
+    <a href="/projects/tick-tock-mac.html">Tick-Tock for Mac →</a>
+    <a href="/projects/gi-hub.html">gi-hub →</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="/assets/vendor/count.js"></script>
+</body>
+</html>

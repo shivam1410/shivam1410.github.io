@@ -255,6 +255,12 @@ nightly cron job that commits static JSON.
     <span class="k">"desc"</span>: <span class="s">"A <span class="metric">100-day</span> drawing habit app that never asks what you want to draw — deciding is the part that kills the habit. <span class="md-bold">**Day 1 is the day you install**</span>, so a late starter still meets the beginner ramp; no server, no accounts, no sync. Streak, progress and calendar day are three separate counters, which is what lets a missed day kill your streak without costing you the prompt. <a class="proj-link" href="https://github.com/shivam1410/sketchseed" target="_blank" rel="noreferrer">Source ↗<span class="sr-only"> (opens in new tab)</span></a> · <a class="proj-link" href="/projects/sketch-seed.html">Read the write-up →</a>"</span>
   },
   {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/nfc-explorer.html">NFC Explorer</a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"active · open source · v0.18.1"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Kotlin"</span>, <span class="s">"Jetpack Compose"</span>, <span class="s">"Material 3"</span>, <span class="s">"Hilt"</span>, <span class="s">"Android NFC"</span>],
+    <span class="k">"desc"</span>: <span class="s">"A developer-grade NFC inspection tool for Android — closer to <code>adb</code> than to a consumer tag app. Built to answer one question about a hotel key card, and the answer is <span class="md-bold">**a single OR-ed byte**</span>: the capability container must live in the OTP page, OTP bits can be set but never cleared, so formatting that card would produce magic byte <code>E7</code> instead of <code>E1</code> — irreversibly. No app on any phone can format it. Because <span class="md-bold">**no emulator can present a tag**</span>, all tag I/O sits behind a seam driven by a fake that enforces the real chip's semantics, which is why <span class="metric">570 tests</span> cover a fully-locked tag and a mid-read tag loss without destroying a card. Writes are guarded by a pure function where expert mode can only unblock what is risky, never what is forbidden. Turns two cards that can never hold NDEF into working phone triggers keyed on UID alone. <a class="proj-link" href="https://github.com/shivam1410/nfc-explorer" target="_blank" rel="noreferrer">Source ↗<span class="sr-only"> (opens in new tab)</span></a> · <a class="proj-link" href="/projects/nfc-explorer.html">Read the write-up →</a>"</span>
+  },
+  {
     <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410/books" target="_blank" rel="noreferrer">books<span class="sr-only"> (opens in new tab)</span></a>"</span>,
     <span class="k">"status"</span>: <span class="s">"<span class="metric">151 ★</span> — my most-starred repo"</span>,
     <span class="k">"stack"</span>: [<span class="s">"plain files"</span>],
@@ -302,6 +308,11 @@ nightly cron job that commits static JSON.
       <span class="c">Three counters that look the same and are not, the clever</span>
       <span class="c">scheduling design I had to throw away, and two permissions</span>
       <span class="c">I didn't have to ask for.</span>
+
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/nfc-explorer.html">NFC Explorer — what is actually on a hotel key card</a>
+      <span class="c">One OR-ed byte that makes the card unformattable forever, a fake</span>
+      <span class="c">chip that enforces real silicon semantics, and an exported</span>
+      <span class="c">activity whose security guard turned out to be a tautology.</span>
 
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/ai-feed.html">AI Feed — a static site with a nightly LLM pipeline behind it</a>
       <span class="c">Moving all the intelligence to build time, so the runtime is</span>
