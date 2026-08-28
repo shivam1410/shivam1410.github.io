@@ -226,9 +226,9 @@ nightly cron job that commits static JSON.
   },
   {
     <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/tick-tock-mac.html">Tick-Tock for Mac</a>"</span>,
-    <span class="k">"status"</span>: <span class="s">"active · personal · v0.5.0"</span>,
-    <span class="k">"stack"</span>: [<span class="s">"Swift 6"</span>, <span class="s">"SwiftPM"</span>, <span class="s">"AppKit"</span>, <span class="s">"SwiftUI"</span>, <span class="s">"CoreAudio"</span>, <span class="s">"EventKit"</span>],
-    <span class="k">"desc"</span>: <span class="s">"A macOS menu-bar app that writes the meetings you <span class="md-bold">**actually attended**</span> onto your calendar, by watching which app holds the microphone. <span class="md-bold">**It never records audio**</span> and never asks for microphone permission — detection reads a CoreAudio property, so there is no capture code to grant access to. The session engine is a pure value type whose purity is enforced by a single <code>Package.swift</code> dependency edge, which is why <span class="metric">437 tests</span> covering mute toggles, back-to-back calls and clock skew run in <span class="metric">about a second</span> instead of requiring real meetings. Names a call from the Slack huddle window title, or from the calendar invite — but only when the match is confident, because no name beats a wrong name. <a class="proj-link" href="/projects/tick-tock-mac.html">Read the write-up →</a>"</span>
+    <span class="k">"status"</span>: <span class="s">"active · personal · v1.13.1"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Swift 6"</span>, <span class="s">"SwiftPM"</span>, <span class="s">"AppKit"</span>, <span class="s">"SwiftUI"</span>, <span class="s">"CoreAudio"</span>, <span class="s">"EventKit"</span>, <span class="s">"Notion"</span>, <span class="s">"Toggl"</span>],
+    <span class="k">"desc"</span>: <span class="s">"A macOS menu-bar app that writes the meetings you <span class="md-bold">**actually attended**</span> onto your calendar, by watching which app holds the microphone. <span class="md-bold">**It never records audio**</span> and never asks for microphone permission — detection reads a CoreAudio property, so there is no capture code to grant access to. The session engine is a pure value type whose purity is enforced by a single <code>Package.swift</code> dependency edge, which is why <span class="metric">1,044 tests</span> covering mute toggles, back-to-back calls and clock skew still run in <span class="metric">about a second</span> instead of requiring real meetings. Names a call from the Slack huddle window title, or from the calendar invite — but only when the match is confident, because no name beats a wrong name. Also logs time to <span class="md-bold">Toggl</span>, where the fix that mattered was refusing to collapse <span class="md-bold">**“deleted” and “couldn’t ask”**</span> into one answer, and holds the day’s <span class="md-bold">Notion</span> note behind a hot corner built by hand — macOS keeps that list to itself — with a pure state machine deciding when a resting cursor counts as a request. <a class="proj-link" href="/projects/tick-tock-mac.html">Read the write-up →</a>"</span>
   },
   {
     <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/ai-feed.html">AI Feed</a>"</span>,
@@ -293,8 +293,8 @@ nightly cron job that commits static JSON.
 
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/tick-tock-mac.html">Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</a>
       <span class="c">Detecting meetings from a CoreAudio property instead of a microphone,</span>
-      <span class="c">a purity guarantee enforced by the build graph, and two thresholds</span>
-      <span class="c">only real meetings could set.</span>
+      <span class="c">a purity guarantee enforced by the build graph, a hot corner macOS</span>
+      <span class="c">will not share, and three ways a note-saving API can eat your writing.</span>
 
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/gi-hub.html">gi-hub — one language model, shared by every app on the phone</a>
       <span class="c">A bound AIDL service, the 70s → 7s benchmark journey, and the</span>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</title>
-<meta name="description" content="A macOS menu-bar app that writes the meetings you actually attended onto your calendar by watching which app holds the microphone. It never records audio, and it never asks for microphone permission — it cannot.">
+<meta name="description" content="A macOS menu-bar app that writes the meetings you actually attended onto your calendar by watching which app holds the microphone. It never records audio, and it never asks for microphone permission — it cannot. Now also logs time to Toggl and holds the day's note, opened from a screen corner macOS will not let an app have.">
 <meta name="author" content="Shivam Garg">
 <link rel="canonical" href="https://shivam1410.github.io/projects/tick-tock-mac.html">
 <link rel="manifest" href="/site.webmanifest">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shivam1410.github.io/projects/tick-tock-mac.html">
 <meta property="og:title" content="Tick-Tock for Mac — recording the meetings you attended, without ever hearing one">
-<meta property="og:description" content="Detecting meetings from a CoreAudio property instead of a microphone. A pure session engine, 437 tests in a second, and two thresholds only real meetings could set.">
+<meta property="og:description" content="Detecting meetings from a CoreAudio property instead of a microphone. A pure session engine, 1,044 tests in a second, a hot corner built because macOS will not share its own, and three ways a note-saving API can destroy your writing.">
 <meta name="twitter:card" content="summary">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,10 +56,11 @@
 
   <div class="meta">
     <span>Aug 2026</span>
-    <span>v0.5.0 · Swift 6 · SwiftPM</span>
+    <span>v1.13.1 · Swift 6 · SwiftPM</span>
     <span>AppKit · SwiftUI · CoreAudio · EventKit</span>
+    <span>Notion · Toggl Track · Carbon</span>
     <span>Apple Silicon · macOS 14.4+</span>
-    <span>437 tests</span>
+    <span>1,044 tests</span>
     <span>Apache-2.0</span>
     <span>built with Claude Code</span>
   </div>
@@ -71,6 +72,8 @@
   <div class="callout">
     <b>Two apps, one name, on purpose.</b> <a href="/projects/activity-hub.html">Tick-Tock on Android</a> reconstructs a day from what a phone leaks; this one does it from what a Mac leaks. They share the premise and nothing else — no code, no sync, no account between them. Both were built under the working name <em>Activity Hub</em>, which is still what the repos and directories say, for a reason further down that turns out not to be laziness.
   </div>
+
+  <p>It has since grown two things that are not about microphones at all: a detected meeting can be logged to <strong>Toggl Track</strong> as well as written to a calendar, and the day's note lives in <strong>Notion</strong>, opened from a screen corner and edited in the app. Both are further down, and both turned out to be more interesting than the feature descriptions suggest — one because of a three-valued answer collapsed into a boolean, the other because macOS will not let an app have a hot corner.</p>
 
   <h2>It never records audio, and could not if it wanted to</h2>
 
@@ -132,10 +135,10 @@ NSMicrophoneUsageDescription   — not present</code></pre>
 ✔ Test "draining twice does not write the same session twice" passed
 ✔ Test "a pending session is written on the next startup, not duplicated" passed
 ✔ Suite "Journal-before-calendar ordering (AC7)" passed
-✔ Test run with 437 tests in 100 suites passed after 1.019 seconds</code></pre>
+✔ Test run with 1044 tests in 199 suites passed after 0.992 seconds</code></pre>
   </div>
 
-  <p>The concurrency case that worried me most — a dictation tool interleaving through a 30-minute huddle — is six function calls. Retuning a threshold means editing one struct and rerunning the suite. 6,300 lines of tests against 8,500 lines of source is a ratio I would normally be suspicious of; here it is just what it costs to test timing logic without waiting for time to pass.</p>
+  <p>The concurrency case that worried me most — a dictation tool interleaving through a 30-minute huddle — is six function calls. Retuning a threshold means editing one struct and rerunning the suite. 14,100 lines of tests against 20,900 lines of source is a ratio I would normally be suspicious of; here it is just what it costs to test timing logic without waiting for time to pass. The suite has grown from 437 tests to <strong>1,044</strong> since, and still finishes in about a second — which is the whole return on keeping the engine pure.</p>
 
   <h2>Two thresholds that only real meetings could set</h2>
 
@@ -223,6 +226,112 @@ us.zoom.caphost                      ← Zoom's capture host</code></pre>
   <p>The destination is chosen by the user and nothing is written until it is, because it is a privacy decision that is genuinely theirs to make: a local "On My Mac" calendar never leaves the machine, iCloud is personal but syncs to Apple, and a work account is the most useful place to reconstruct a working week <em>and is visible to colleagues</em> — with event titles that include who the call was with. The app never creates a calendar, and never writes anywhere it was not pointed.</p>
 
   <p>Similarly, the calendars shown on the timeline start <strong>unticked</strong>. The alternative default, showing everything, turns granting Calendar access into a dashboard full of every event from every account — which reads as the app having overstepped, and would be right.</p>
+
+  <h2>A second destination, and the difference between "deleted" and "couldn't ask"</h2>
+
+  <p>A calendar answers <em>when did this happen</em>. A timesheet answers <em>what did the week go on</em>, and those are different questions asked by different people. So a detected meeting can also be logged to <strong>Toggl Track</strong>, independently of the calendar — time without an event, an event without time, or both.</p>
+
+  <p>Two things about the shape of it. <code>TimeTracker</code> is its own target rather than an extension of <code>CalendarWriter</code>, because the two destinations share nothing but the session they are handed, and folding a network client into the EventKit module would make either one untestable alone. And entries use <strong>the same quarter-hour rounding as the calendar events</strong> — two systems disagreeing about when the same meeting happened is worse than either being slightly wrong, and a call that rounds away to nothing is refused here too, by the same check.</p>
+
+  <p>The token lives in the login Keychain rather than in the app's preferences, which is not ceremony: it can read and write a work account's time entries, and a preferences file is readable by anything running as you. Toggl's own auth is the trap that earns a unit test — <strong>the token is the username and the literal string <code>api_token</code> is the password</strong>, and swapping them fails identically forever. Entries also carry <code>created_with: "Tick-Tock"</code>, so an entry this app made can be told from one you typed.</p>
+
+  <p>But the interesting bug is the idempotency one, because the first version looked correct. It recorded that a meeting <em>had been</em> logged and refused to log it twice. That is a claim about the past, and it was quietly wrong about the present: delete the entry in Toggl and the app still insisted it was there, so the meeting could never be re-logged — while a surviving entry got duplicated on every press.</p>
+
+  <p>So it asks Toggl before writing, and the fix hinges on refusing to collapse three answers into two:</p>
+
+  <table class="data">
+    <thead><tr><th>What Toggl says</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>The entry is still there</td><td>Nothing is added — <code>Already in Toggl</code></td></tr>
+      <tr><td>It was deleted</td><td>A replacement is created, and says so</td></tr>
+      <tr><td>Toggl cannot be reached</td><td><strong>Nothing is written</strong>, and it says so</td></tr>
+    </tbody>
+  </table>
+
+  <p>That third row is the whole lesson. <strong>"Deleted" and "could not ask" are different answers</strong>, and treating a network failure as deletion duplicates an entry that was there all along. The protocol method therefore throws rather than returning <code>false</code> — a boolean has nowhere to put "I don't know", which is exactly the value that matters.</p>
+
+  <p>Automatic logging is off by default, and the flag is <strong>read at write time rather than captured at startup</strong>, so turning it on in Settings applies to the next meeting instead of the next launch.</p>
+
+  <h2>Today's note, and a corner macOS will not let me have</h2>
+
+  <p>The other thing that lives beside a reconstructed day is what you wrote during it. macOS already ships a hot corner that opens a note — Quick Note — and it is unusable as a daily journal for two reasons, neither configurable: it reopens the <em>last</em> note rather than one per day, and it opens Apple Notes, which is not where the work lives.</p>
+
+  <p>The obvious fix is to add this app to the Hot Corners list. <strong>That list is fixed by the OS and no third-party app can extend it.</strong> So the corner has to be built here, which turns a small convenience into four decisions worth recording.</p>
+
+  <h3>The corner is polled, not monitored</h3>
+
+  <p>A 100ms timer reading <code>NSEvent.mouseLocation</code>, rather than a global mouse-moved monitor. Everyone assumes that choice is about permissions, and it is not — mouse events need no grant. Three other things decide it:</p>
+
+  <ul>
+    <li><strong>A dwell is the wrong shape for an event stream.</strong> Dwelling means the cursor has <em>stopped</em>, and a stopped cursor emits no mouse-moved events. The interesting state produces zero callbacks, so the timing has to happen out of band anyway — at which point the monitor has bought nothing and added a second mechanism.</li>
+    <li><strong>A global monitor does not see events destined for this app</strong>, and the dashboard opens at <code>visibleFrame</code>, covering the bottom-right corner. It would need a paired local monitor and two coordinate conventions reconciled.</li>
+    <li><strong><code>mouseLocation</code> is a global query</strong>, so it answers identically over another app's window, a full-screen app, the Dock and the menu bar.</li>
+  </ul>
+
+  <p>The cost is one cheap read every 100ms, with <code>timer.tolerance</code> set so macOS coalesces the wakeups. And the decision that follows from it matters more than the polling: <strong>the logic is a pure value-in, value-out state machine</strong> holding no AppKit and no clock. Its import list — <code>CoreGraphics</code> and <code>Foundation</code> — is the visible proof, the same way the session engine's single dependency edge is.</p>
+
+  <p>Which means every rule anyone would get wrong is reachable without a window server or a cursor:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">swift test — the corner, with no cursor involved</span></div>
+<pre><code>✔ Test "a fresh detector will not fire, even with the cursor already parked in the corner"
+✔ Test "a held mouse button will not fire, however long the cursor sits there"
+✔ Test "a backward clock jump restarts the dwell instead of firing early"
+✔ Test "re-entering restarts the dwell from zero rather than resuming it"
+✔ Test "leaving the corner is what arms it"
+✔ Test "an unrecognised stored corner falls back rather than disabling the feature"</code></pre>
+  </div>
+
+  <p>The first is the login-item case: the app starts with the pointer already in the corner, which must not count as a request. The second is someone dragging a file to the Trash. The hysteresis — a release zone deliberately larger than the trigger zone — exists because one point of jitter at the boundary otherwise lets the cursor "leave" and immediately re-fire without the hand moving.</p>
+
+  <h3>The corner offers; the click commits</h3>
+
+  <p>Originally the corner opened the note itself once the dwell elapsed. It now shows a hint and waits for a click — which is what macOS's own Quick Note corner does, and I came to it the same way Apple presumably did.</p>
+
+  <p>The dwell, the hysteresis and the held-button guard all exist to stop an accidental brush from <em>doing</em> something. Requiring a click <strong>removes that entire class of problem instead of defending against it</strong>: the worst an accidental brush can now do is show a panel that fades when you move away. The dwell now means "how long before the hint appears" rather than "how long before it acts".</p>
+
+  <p>That needed a new state, <code>revealed</code>, distinct from <code>suppressed</code> even though both refuse to re-fire — because the difference is whether a hint is on screen, and reusing <code>suppressed</code> made the hint vanish the instant it appeared.</p>
+
+  <h3>The global shortcut uses Carbon, in 2026</h3>
+
+  <p><code>RegisterEventHotKey</code> rather than an <code>NSEvent</code> key monitor, for ⌃⌥⌘N. A key monitor requires Accessibility and fails <em>silently</em> without it — the monitor object is returned and the handler simply never runs. More decisively, it is <strong>observe-only by contract and cannot consume the keystroke</strong>, so the same keys would also type into whatever app is frontmost. There is no combination that is safe under that constraint.</p>
+
+  <p>Carbon registers rather than observes, needs no grant, works for an accessory app, and reports a conflict as an <code>OSStatus</code> at registration time instead of as silence at press time. An old API that answers the question correctly beats a modern one that cannot.</p>
+
+  <h3>One writable copy, and three ways an API can eat your writing</h3>
+
+  <p>Notion holds the note. The original decision was that it holds the <em>only</em> copy and is also the only editor, on the grounds that a second writable copy brings block↔markdown round-tripping, change detection and conflict resolution — a class of problem best not created.</p>
+
+  <p>Then Notion shipped first-class markdown for page content: <code>GET</code> and <code>PATCH /v1/pages/:id/markdown</code>, with Notion performing the conversion in both directions. The lossy converter I had refused to write no longer needed to exist, so the editor moved into the app — and the honest accounting is that two of the three predicted costs were real and are simply paid:</p>
+
+  <table class="data">
+    <thead><tr><th>What was avoided</th><th>What actually replaced it</th></tr></thead>
+    <tbody>
+      <tr><td>Lossy block↔markdown conversion</td><td>Notion's own markdown endpoints — no converter here at all</td></tr>
+      <tr><td>Change detection</td><td>A pure three-way comparison over baseline, local and remote</td></tr>
+      <tr><td>Conflict resolution</td><td>Read-before-write, and asking the user in the one case that needs it</td></tr>
+    </tbody>
+  </table>
+
+  <p>The rule, stated once: with edits on <strong>both</strong> sides, refuse and ask. With edits on one side, take that side. With none, or with both converged on the same text, do nothing. It is a pure function over three strings and it has its own type, because the write endpoint replaces the whole page — so an error there destroys somebody's writing, which is worth more care than the HTTP call around it.</p>
+
+  <div class="callout warn">
+    <b>Three failure modes, each of which corrupted or destroyed a real note during development.</b> These are the reason this section exists at all.
+  </div>
+
+  <p><strong>1. HTTP 200 is not content success.</strong> <code>replace_content</code> clears the page and <em>then</em> parses the markdown, so markdown Notion cannot parse leaves an empty page and still answers 200. This destroyed a real 1,325-character note. Every write now checks the markdown echoed back in the response: content in and nothing out throws. The check can only run <em>after</em> the page has been cleared — that is inherent to the endpoint — so it reports rather than prevents, and says to go and look at Notion's page history, which is where the note still is.</p>
+
+  <p><strong>2. The baseline after a save is Notion's text, never the text that was sent.</strong> Notion re-renders markdown — <code>####</code> escaped, <code>*</code> swapped for <code>_</code>, blank lines collapsed — and treating that normalisation as a local edit made every second save of a session a false conflict. There is a test named exactly that: <code>the baseline handed back is Notion's text, not the text that was sent</code>.</p>
+
+  <p><strong>3. A truncated read makes the note read-only rather than saveable.</strong> When Notion returns a page in pieces, writing that partial read back with <code>replace_content</code> would delete everything it omitted. That is the one genuinely unrecoverable thing this feature could do, so it refuses and points at Notion instead.</p>
+
+  <p>There is now a local mirror at <code>notes/YYYY-MM-DD.md</code>, which looks like a reversal of "one copy" and is not. <strong>The mirror is never written by a person</strong> — it holds whatever was last read from or sent to Notion, so there is still exactly one writable copy and nothing to merge. It is written from what Notion holds <em>after</em> a save rather than from what was sent, which keeps it a faithful record of the store including Notion's own re-rendering. What changed the calculus was that "the only copy lives in someone else's service" stopped being hypothetical the moment failure mode 1 emptied a real note.</p>
+
+  <p>Offline editing was deliberately unbuilt for a while, on the grounds that it needs the mirror to become writable — the two-copies problem again. It now exists, and it dodges that by keeping pending edits in a <em>separate</em> file: <code>.YYYY-MM-DD.md.pending</code>, beside the mirror and never in it. The mirror stays the last thing Notion is known to have held, so it is still the baseline a save compares against — meaning a note edited in Notion while you were offline still produces the same conflict question, however long the gap was. Pending edits being a file rather than memory is what makes a closed lid or a flat battery survivable.</p>
+
+  <p>Two smaller decisions I like. The API version is pinned to the <em>oldest</em> release that models a database as a parent of data sources, because the simpler older version fails on page creation the moment somebody adds a second data source in Notion's own UI — a silent failure triggered by an action taken in a workspace this app does not control. And hashtags in a note are <strong>derived from the text rather than stored beside it</strong>: deleting <code>#deploy</code> from a note removes the tag, because the text said so. That needs its own three-way merge too — replacing the page's tags with whatever the note says would delete a tag added in Notion, and taking the union would mean a tag could never be removed. Notion's casing wins where it has an opinion, since sending <code>deploy</code> when the page holds <code>Deploy</code> creates a second option meaning the same thing.</p>
+
+  <p>One thing got <em>deleted</em> and that was the best change of the lot. Opening the note in a new Notion window had required driving Notion's <code>File → New Window</code> menu item over the Accessibility API — somebody else's UI, verified against one Notion version, and the most fragile code in the project. Moving the editor into the app removed the only reason that code existed, and the three-way "where should this open" setting with it. A single button remains for opening the real page in Notion, as an escape hatch rather than a mode.</p>
 
   <h2>The line the activity timeline does not cross</h2>
 
@@ -319,20 +428,28 @@ Tick-Tock.app: satisfies its Designated Requirement</code></pre>
     <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">architecture</span></div>
 <pre><code>CoreAudio → AudioProcessKit → MicMonitor → SessionEngine → Journal
             (C interop)       (listeners)  (PURE logic)  → CalendarWriter
-                                                         → Dashboard</code></pre>
+                                                         → TimeTracker   (Toggl)
+                                                         → Dashboard
+
+mouseLocation → HotCornerWatcher → HotCornerDetector → DailyNote → Notion
+                (100ms poll)       (PURE logic)        (markdown API)</code></pre>
   </div>
 
   <p>Swift 6 on SwiftPM, no Xcode project. The split between the two UI frameworks fell out along an honest seam: <strong>AppKit owns the shell</strong> — status item, window lifecycle, the main menu, and a Dock icon that appears only while a window is open — because all of that is exactly the window-management work SwiftUI is worst at on macOS. <strong>SwiftUI owns what is inside the windows</strong>, the dashboard and settings, which is the declarative-list-of-rows work it is best at. It is an accessory app (<code>LSUIElement</code>), so there is no Dock presence until it earns one.</p>
 
-  <p>Ten targets, split so the pure one can be kept pure. Three append-only JSONL files — sessions, unlisted microphone use, and one activity file per day — where a single bad line is skipped rather than poisoning the file, and all of them safe to delete, because the app recreates what it needs.</p>
+  <p>Fourteen targets, split so the pure ones can be kept pure — and the two newest carry the same discipline for different reasons. <code>TimeTracker</code> is separate from <code>CalendarWriter</code> because the destinations share nothing but the session handed to them. <code>DailyNote</code> depends on <code>Support</code> and nothing else, deliberately not on <code>SessionEngine</code>: it is a network client that has no idea what a meeting is, and an edge between them would invite two unrelated features to grow into each other. It owns no AppKit either, so opening a URL stays the coordinator's job and the target stays testable headless.</p>
+
+  <p>Three append-only JSONL files — sessions, unlisted microphone use, and one activity file per day — where a single bad line is skipped rather than poisoning the file. Alongside them, one markdown file per day mirroring each Notion note, plus a hidden stamp recording when Notion last edited that page so an unchanged note is not downloaded again. All of it safe to delete, because the app recreates what it needs and refetches a missing mirror.</p>
 
   <p>Nothing is written to a calendar until you pick a destination, and then only automatically if you also tick <strong>Add them automatically</strong>, which is off by default. With it off the app still detects and journals everything; you add meetings one at a time. Turning it on later backfills what was journalled while it was off.</p>
 
-  <p>Six releases so far, currently <strong>v0.5.0</strong>, in daily use on my own machine. Everything above that reads as a considered design decision was, in practice, a bug I hit first: the merged huddles, the discarded 90-second calls, the ten-attendee room booking attached to every call, the three-minute meeting that could not be saved, and a locked Mac reporting a productive night.</p>
+  <p><strong>Twenty-four releases so far, currently v1.13.1</strong>, in daily use on my own machine. Everything above that reads as a considered design decision was, in practice, a bug I hit first: the merged huddles, the discarded 90-second calls, the ten-attendee room booking attached to every call, the three-minute meeting that could not be saved, a locked Mac reporting a productive night, a Toggl entry duplicated because "deleted" and "couldn't ask" had been collapsed into one answer, and a 1,325-character note deleted by an API call that returned 200.</p>
+
+  <p>The shape of the growth is worth noting, because it was not planned. The app started as one question — which app holds the microphone — and the two features added since are neither about microphones nor about meetings. What they share is the same premise the app began with: <strong>the useful record is the one the machine can produce without being asked</strong>, and the human's job is to confirm it rather than to type it.</p>
 
   <p>Licensed <strong>Apache-2.0</strong> rather than MIT, deliberately. MIT would permit taking it, renaming it and republishing it as your own, which is the one thing the licence is here to prevent. Apache-2.0 requires attribution, requires stating what changed, and grants no rights to the name — section 6 covers trademarks, so the code may be reused while "Tick-Tock" may not be reused to describe a derivative. None of which actually <em>prevents</em> copying: a signed binary on someone else's Mac is entirely under their control and can be renamed and re-signed in three commands. What the licence does is make stripping authorship a deliberate act rather than an oversight, which is the most any licence achieves.</p>
 
-  <p>The repository is currently private, so there is no source link or download above — the write-up is the public artefact for now.</p>
+  <p>The repository is still private, so there is no source link or download above — the write-up is the public artefact for now. What is public is the reasoning: three ADRs carry the decisions above, including the one that reversed itself when Notion's API changed under it, which is the only honest way to record a decision that turned out to be contingent rather than principled.</p>
 
   <div class="callout">
     <b>On the microphone, once more.</b> The detection signal is a CoreAudio property listing which processes hold the mic. There is no audio capture, no transcription, no meeting content, and no microphone permission — not as a policy, but as a property of how it works.
@@ -340,6 +457,7 @@ Tick-Tock.app: satisfies its Designated Requirement</code></pre>
 
   <div class="next-links">
     <a href="/projects/activity-hub.html">Tick-Tock on Android →</a>
+    <a href="/projects/nfc-explorer.html">NFC Explorer →</a>
     <a href="/projects/sketch-seed.html">Sketch Seed →</a>
     <a href="/projects/gi-hub.html">gi-hub →</a>
     <a href="/">← back to index</a>
