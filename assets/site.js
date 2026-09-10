@@ -15,8 +15,7 @@
     email: 'gargshivam482@gmail.com',
     github: 'https://github.com/shivam1410',
     linkedin: 'https://www.linkedin.com/in/shivam1410/',
-    medium: 'https://medium.com/@shivam1410',
-    instagram: 'https://www.instagram.com/shhi_va_m'
+    medium: 'https://medium.com/@shivam1410'
   };
 
   /* ── toast ─────────────────────────────────────────────── */
@@ -259,7 +258,6 @@
     { label: 'Open GitHub', kind: 'link', hint: '↗', run: function () { open(CONTACT.github); } },
     { label: 'Open LinkedIn', kind: 'link', hint: '↗', run: function () { open(CONTACT.linkedin); } },
     { label: 'Open Medium', kind: 'link', hint: '↗', run: function () { open(CONTACT.medium); } },
-    { label: 'Open Instagram', kind: 'link', hint: '↗', run: function () { open(CONTACT.instagram); } },
     { label: 'Open resume.json', kind: 'link', hint: 'machine-readable', run: function () { open('/resume.json'); } },
     { label: 'Print / save as PDF', kind: 'action', hint: '⌘P', run: function () { window.print(); } },
     { label: 'Keyboard shortcuts', kind: 'action', hint: '?', run: function () { helpOpen(); } }

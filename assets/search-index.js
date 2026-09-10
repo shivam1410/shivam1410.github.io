@@ -258,7 +258,7 @@ window.SITE_INDEX = [
     title: 'Contact',
     where: 'header',
     url: '/#summary',
-    tags: ['email', 'linkedin', 'github', 'medium', 'instagram', 'hire', 'reach out'],
-    text: 'Email gargshivam482@gmail.com. GitHub github.com/shivam1410. LinkedIn linkedin.com/in/shivam1410. Medium medium.com/@shivam1410. Instagram @shhi_va_m.'
+    tags: ['email', 'linkedin', 'github', 'medium', 'hire', 'reach out'],
+    text: 'Email gargshivam482@gmail.com. GitHub github.com/shivam1410. LinkedIn linkedin.com/in/shivam1410. Medium medium.com/@shivam1410.'
   }
 ];

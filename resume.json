@@ -10,8 +10,7 @@
     "profiles": [
       { "network": "GitHub", "username": "shivam1410", "url": "https://github.com/shivam1410" },
       { "network": "LinkedIn", "username": "shivam1410", "url": "https://www.linkedin.com/in/shivam1410/" },
-      { "network": "Medium", "username": "shivam1410", "url": "https://shivam1410.medium.com/" },
-      { "network": "Instagram", "username": "shhi_va_m", "url": "https://www.instagram.com/shhi_va_m" }
+      { "network": "Medium", "username": "shivam1410", "url": "https://shivam1410.medium.com/" }
     ]
   },
   "work": [
