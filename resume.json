@@ -80,6 +80,12 @@
       "keywords": ["Python", "Claude CLI", "SQLite", "GitHub Pages", "static site"]
     },
     {
+      "name": "Chronological History",
+      "description": "Interactive timeline from the formation of the Earth to the present, built to make historical simultaneity visible. An anchored piecewise-logarithmic scale fits 4.54 billion years on one axis without collapsing recorded history, a year slice reports how far into its span each entry was, and a Python pipeline emits a 58 KB complete interval spine plus lazily fetched era bundles. 522 curated entries, 498 tests.",
+      "url": "https://shivam1410.github.io/chronological-history/",
+      "keywords": ["Python", "PyYAML", "pytest", "ES modules", "canvas", "GitHub Pages", "static site"]
+    },
+    {
       "name": "gi-hub",
       "description": "Android APK hosting a single on-device LLM runtime, shared with other apps over a bound AIDL service — one model on disk, one RAM footprint, one KV cache. Includes a 70s to 7s inference optimisation journey.",
       "url": "https://shivam1410.github.io/projects/gi-hub.html",

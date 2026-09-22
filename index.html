@@ -259,6 +259,12 @@ nightly cron job that commits static JSON.
     <span class="k">"desc"</span>: <span class="s">"A developer-grade NFC inspection tool for Android — closer to <code>adb</code> than to a consumer tag app. Built to answer one question about a hotel key card, and the answer is <span class="md-bold">**a single OR-ed byte**</span>: the capability container must live in the OTP page, OTP bits can be set but never cleared, so formatting that card would produce magic byte <code>E7</code> instead of <code>E1</code> — irreversibly. No app on any phone can format it. Because <span class="md-bold">**no emulator can present a tag**</span>, all tag I/O sits behind a seam driven by a fake that enforces the real chip's semantics, which is why <span class="metric">570 tests</span> cover a fully-locked tag and a mid-read tag loss without destroying a card. Writes are guarded by a pure function where expert mode can only unblock what is risky, never what is forbidden. Turns two cards that can never hold NDEF into working phone triggers keyed on UID alone. <a class="proj-link" href="https://github.com/shivam1410/nfc-explorer" target="_blank" rel="noreferrer">Source ↗<span class="sr-only"> (opens in new tab)</span></a> · <a class="proj-link" href="/projects/nfc-explorer.html">Read the write-up →</a>"</span>
   },
   {
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/chronological-history.html">Chronological History</a>"</span>,
+    <span class="k">"status"</span>: <span class="s">"active · open source · live"</span>,
+    <span class="k">"stack"</span>: [<span class="s">"Python"</span>, <span class="s">"PyYAML"</span>, <span class="s">"vanilla ES modules"</span>, <span class="s">"canvas"</span>, <span class="s">"GitHub Pages"</span>],
+    <span class="k">"desc"</span>: <span class="s">"An interactive timeline from the formation of the Earth to this year, built to make <span class="md-bold">**simultaneity**</span> visible. Ask it about 1555 and it answers with all <span class="metric">52 things underway</span> — the Mughal Empire in <span class="md-bold">year 29 of 331</span>, Akbar aged 13, Michelangelo aged 80 — which is the part a bar cannot draw. Fitting <span class="metric">4.54 billion years</span> on one axis needs a logarithm, but a plain one compresses the wrong end, handing the Pleistocene a third of the bar and recorded history a twelfth; eleven anchors allocate the budget deliberately instead. There is <span class="md-bold">**no year zero**</span>, so every calculation routes through one conversion boundary that <span class="md-bold">**raises**</span> on it, mirrored line-for-line between Python and JavaScript. The dataset is honest about itself: it was written from a model's knowledge, so an invented citation would be worse than none — it would look verified — and every entry the cited article fails to corroborate is <span class="md-bold">**reported rather than hidden**</span>. <span class="metric">498 tests</span>, none of which need a browser. <a class="proj-link" href="https://shivam1410.github.io/chronological-history/" target="_blank" rel="noreferrer">Live ↗<span class="sr-only"> (opens in new tab)</span></a> · <a class="proj-link" href="https://github.com/shivam1410/chronological-history" target="_blank" rel="noreferrer">Source ↗<span class="sr-only"> (opens in new tab)</span></a> · <a class="proj-link" href="/projects/chronological-history.html">Read the write-up →</a>"</span>
+  },
+  {
     <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="https://github.com/shivam1410/books" target="_blank" rel="noreferrer">books<span class="sr-only"> (opens in new tab)</span></a>"</span>,
     <span class="k">"status"</span>: <span class="s">"<span class="metric">151 ★</span> — my most-starred repo"</span>,
     <span class="k">"stack"</span>: [<span class="s">"plain files"</span>],
@@ -311,6 +317,12 @@ nightly cron job that commits static JSON.
       <span class="c">One OR-ed byte that makes the card unformattable forever, a fake</span>
       <span class="c">chip that enforces real silicon semantics, and an exported</span>
       <span class="c">activity whose security guard turned out to be a tautology.</span>
+
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/chronological-history.html">Chronological History — 4.54 billion years on one axis</a>
+      <span class="c">Why a plain logarithm draws deep time wrongly, the one conversion</span>
+      <span class="c">boundary that handles the missing year zero, a card that was</span>
+      <span class="c">missing the entry it was about, and a dataset that reports the</span>
+      <span class="c">citations it could not corroborate.</span>
 
 <span class="k">- [x]</span> <a class="proj-link" href="/projects/ai-feed.html">AI Feed — a static site with a nightly LLM pipeline behind it</a>
       <span class="c">Moving all the intelligence to build time, so the runtime is</span>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Chronological History — 4.54 billion years on one axis</title>
+<meta name="description" content="An interactive timeline from the formation of the Earth to the present, built to make simultaneity visible. An anchored piecewise-logarithmic scale, one conversion boundary for the missing year zero, a year slice that says the Mughal Empire was in year 29 of 331, and a dataset honest about where its dates came from.">
+<meta name="author" content="Shivam Garg">
+<link rel="canonical" href="https://shivam1410.github.io/projects/chronological-history.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" id="theme-color-meta" content="#000401">
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shivam1410.github.io/projects/chronological-history.html">
+<meta property="og:title" content="Chronological History — 4.54 billion years on one axis">
+<meta property="og:description" content="Why a plain logarithm is the wrong way to draw deep time, the one conversion boundary that handles the missing year zero, and a card that was missing the entry it was about.">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/article.css">
+
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light' || saved === 'matrix') ? saved : 'matrix';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'matrix'); }
+})();
+</script>
+</head>
+<body class="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgfx" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <nav class="topnav" aria-label="Breadcrumb">
+    <a href="/">← cd ~/shivam</a>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Cycle theme">◉ matrix</button>
+  </nav>
+
+  <main id="main">
+
+  <p class="kicker">project · static site · data pipeline</p>
+  <h1>Chronological History — 4.54 billion years on one axis</h1>
+  <p class="subtitle">An interactive timeline from the formation of the Earth to this year, built to make historical <em>simultaneity</em> visible. Ask it about 1555 and it will tell you that the Mughal Empire was in year 29 of 331 and that Akbar was 13 — which is the part a bar cannot draw.</p>
+
+  <div class="meta">
+    <span>Sep 2026</span>
+    <span>Python 3 · PyYAML · pytest</span>
+    <span>vanilla ES modules · canvas · no framework</span>
+    <span>522 entries · 4.54 Ga – 2026</span>
+    <span>498 tests</span>
+    <span>built with Claude Code</span>
+    <span><a href="https://shivam1410.github.io/chronological-history/" target="_blank" rel="noreferrer">live ↗<span class="sr-only"> (opens in new tab)</span></a></span>
+    <span><a href="https://github.com/shivam1410/chronological-history" target="_blank" rel="noreferrer">source ↗<span class="sr-only"> (opens in new tab)</span></a></span>
+  </div>
+
+  <p>Every timeline I have used answers <em>when</em>. Almost none of them answer <em>meanwhile</em>. You can look up the Mughal Empire and get 1526–1857, look up Akbar and get 1542–1605, and still have no feel for the fact that those are one story at two magnifications — or that while Akbar was staging public debates between rival faiths, Europe was in the middle of its wars of religion and Tulsidas was writing in Awadhi a few hundred miles away.</p>
+
+  <p>So: one continuous axis from the formation of the Earth to the present, with parallel regional lanes, and a second view that cuts the entire dataset at a single year. <strong>522 curated entries across 13 lanes, no backend, no framework, and no build step in the browser.</strong> Python turns hand-written YAML into JSON; GitHub Pages serves the result as files.</p>
+
+  <h2>The axis: why a logarithm is the wrong answer</h2>
+
+  <p>Compressing 4.54 billion years onto one bar obviously needs a logarithm somewhere. The obvious version is wrong. A plain log of years-before-present <strong>compresses the wrong end</strong>: it hands the Pleistocene about a third of the axis and leaves the whole of recorded history with a twelfth. The result is arithmetically honest and useless for the thing people actually came to look at.</p>
+
+  <p>So the scale is <em>anchored</em>. Eleven <code>[year, position]</code> pairs decide how much of the bar each stretch of time is allowed to have, which makes the allocation an editorial decision rather than a side effect:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">site/js/timescale.js — the budget</span></div>
+<pre><code>export const ANCHORS = [
+  [ORIGIN_YEAR, 0.0],     // -4.54 Ga
+  [-541_000_000, 0.1],    // Cambrian
+  [-66_000_000, 0.2],     // the asteroid
+  [-2_580_000, 0.3],      // Pleistocene
+  [-11_700, 0.42],        // Holocene       <-- deep time ends with 42%
+  [-3_000, 0.52],         // writing
+  [-500, 0.62],
+  [500, 0.72],
+  [1_500, 0.84],
+  [1_800, 0.92],
+  [PRESENT, 1.0],         // tracks the current year
+];</code></pre>
+  </div>
+
+  <p>Deep time keeps roughly 42% of the axis; everything since 3000 BCE gets 48%. Within a segment the interpolation is linear in log-years-before-present, so the curve stays smooth and <strong>strictly monotonic end to end</strong> — an axis that folded back on itself anywhere would let two different years land on the same pixel. The last anchor tracks <code>new Date().getFullYear()</code>, so the scale does not quietly stop short as years pass.</p>
+
+  <p>The part that needed a second attempt is zooming. A window projects through <strong>unit space</strong> — the anchored <code>[0, 1]</code> position — and not through the raw logarithm. Projecting through the log directly is simpler, and it silently bypasses the anchors: recorded history collapses straight back to its twelfth, and the whole module stops meaning anything. Inside a single anchor segment unit is linear in log-years anyway, so a zoomed window is still near-linear in years, which is what you want once you are looking at three centuries rather than three eons.</p>
+
+  <h2>There is no year zero</h2>
+
+  <p>This is the single most error-prone thing in the codebase, so it gets exactly one conversion boundary. Historical numbering has <code>-1</code> = 1 BCE and <code>1</code> = 1 CE, with nothing in between. Astronomical numbering has <code>0</code> = 1 BCE, and arithmetic simply works.</p>
+
+  <p>Source files and display strings use historical numbering. Every calculation — durations, ages, interval overlap, tick spacing — routes through <code>astro()</code> first, and <code>astro(0)</code> raises. <code>pipeline/model.py</code> and <code>site/js/format.js</code> are deliberate mirrors of each other, down to the docstrings, because the pipeline and the browser both do year arithmetic and a disagreement between them would be invisible in the output.</p>
+
+  <p>That one rule is worth the three bugs it prevents, all of which I hit in the axis:</p>
+
+  <ul>
+    <li><strong>Elapsed, not inclusive.</strong> <code>duration(1526, 1857)</code> is 331. Subtracting raw historical years across the seam counts a year that never existed, so a window straddling it reads one year wider than it is — and the one-year zoom floor then stops a full year early.</li>
+    <li><strong>Measure spacing in one numbering, snap in the other.</strong> Measuring tick spacing historically inflates any gap that straddles the boundary, leaving a ragged ladder on every window spanning BCE to CE. Snapping astronomically instead is no better: astro <code>-80</code> formats as "81 BCE". So spacing is measured astronomically and snapping happens in historical years, on purpose.</li>
+    <li><strong>A tick that lands on year 0 is dropped, not nudged.</strong> Moving it to year 1 would collide with the neighbouring tick, which is a worse failure than a missing label.</li>
+  </ul>
+
+  <p>And then the deliberate exception, which is the bit I like. <code>astro()</code> rejects year zero because no <em>entry</em> may claim it — that is a data error and it should be loud. But a view's edge, a drag midpoint and an interpolated tick are continuous quantities that have to pass smoothly through the seam, so <code>timescale.js</code> imports unguarded conversions for exactly those and says why at the import site. Two different jobs, two functions, rather than one function with a flag.</p>
+
+  <h2>Ticks that stay round at every zoom level</h2>
+
+  <p>Axis labels are sampled <strong>evenly on screen and then snapped to round years</strong>, rather than the other way round. On a scale this compressed, evenly spaced round years pile up at one end of the window.</p>
+
+  <p>Snapping then splits by regime, and both halves were learned the hard way. In deep time the step is capped at half the sample's own magnitude, because a sample at 430 Ma whose neighbours are a billion years away otherwise rounds to zero and <em>every label piles onto the present</em>. Inside recorded history there is no such cap — capping by <code>|year|</code> gives a sample near the seam a finer step than its neighbours, which is exactly what made BCE-to-CE windows come out ragged.</p>
+
+  <p>When every sample agrees on a step the window is effectively uniform, and the ticks are laid out on that step directly. If that yields too many, the code <strong>climbs the 1/2/5 ladder until the count fits</strong> rather than falling back to per-sample snapping — which rounds an even 4.4-year spacing onto alternating 4s and 6s. Thinning happens last, in pixels, because a coarser sampling does not give you fewer good ticks; it gives you bad ones.</p>
+
+  <h2>The year slice — what a bar cannot draw</h2>
+
+  <p>Open <code>#/year/1555</code>, double-click the axis, or put the same year in both date fields. This is the view that justifies the project. Real output, 52 entries deep, abridged:</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">#/year/1555 — 52 entries underway</span></div>
+<pre><code>Earth &amp; Life
+    Himalayan Orogeny      -58998051 – 2026    59 million years in
+    Homo sapiens             -313051 – 2026    314,605 years in
+
+Indian Subcontinent
+    Tulsidas                    1497 – 1623    age 23–58
+    Mughal Empire               1526 – 1857    year 29 of 331
+    Akbar                       1542 – 1605    age 13
+    Vijayanagara Empire         1336 – 1646    year 219 of 310
+    Mirabai                     1498 – 1557    age 51–57
+
+East &amp; Southeast Asia
+    Ming Dynasty                1368 – 1644    year 187 of 276
+    Sengoku period              1467 – 1615    year 88 of 148
+
+Europe &amp; Mediterranean
+    The Reformation             1517 – 1648    year 38 of 131
+
+Art &amp; Culture
+    Michelangelo                1475 – 1564    age 80
+    Miguel de Cervantes         1547 – 1616    age 8
+
+Global
+    Malaria                    -8051 – 2026    9605 years in
+    Tuberculosis               -7051 – 2026    year 8605 of 9076</code></pre>
+  </div>
+
+  <p>Three decisions are visible in that block, and each of them is a refusal to overstate.</p>
+
+  <p><strong>Past ten thousand years, it stops counting.</strong> Tuberculosis spans 9,076 years and gets "year 8,605 of 9,076". Malaria spans 10,076 and gets "9,605 years in". The Himalayan orogeny gets "59 million years in", because <em>"year 58999605 of 59000076"</em> is true and useless — that line is in the source, and it is the right instinct.</p>
+
+  <p><strong>A bracketed birth becomes a range of ages, never the flattering end.</strong> Tulsidas's birth is bracketed 1497–1532 in the dataset, so 1555 gives "age 23–58" rather than picking one. And when the queried year falls <em>inside</em> the bracket, the person may not have been born yet and the lower bound goes negative: "age −20–63" is not an age, so it reports <strong>"age up to 63"</strong>, which is what is actually known.</p>
+
+  <p><strong>Anything that begins or ends in the queried year sorts first</strong>, because a year in which something started is more interesting than a century merely passing through it.</p>
+
+  <h2>What counts as "at the same time"</h2>
+
+  <p>Each entry's card lists what else was going on. The first version listed everything that overlapped, which sounds correct and reads as noise, because the dataset contains background: the Holocene, <em>Homo sapiens</em>, and a Himalayan orogeny that runs from 59 Ma to the present and therefore overlaps almost every entry in the file. They appeared under everything, were dimmed by nothing, and left the ghosted timeline looking barely shadowed.</p>
+
+  <p>So a neighbour may run at most <strong>12× the subject's own span</strong> and still count as happening at the same time — with a floor of 1,000 years, which is the half that keeps the opposite case working. A one-year battle inside a four-century dynasty should still show the dynasty; that is its context, not its wallpaper.</p>
+
+  <h2>Akbar's card was missing Akbar</h2>
+
+  <p>My favourite bug in the repo. Each card carries a small strip of its own lane — what came before this entry, beside it and after it — and the strip reuses the main chart's row packer rather than reimplementing it.</p>
+
+  <p>Handing that packer <code>[entry, ...neighbours]</code> privileges the entry <em>not at all</em>: the packer sorts by position before it packs. Where a card's neighbours all overlap each other, every one of them takes a row of its own, and with four rows available and nine overlapping bars, the card's own entry could land in the overflow and <strong>vanish from its own strip</strong>. Akbar's card did exactly that — surrounded by Vijayanagara, Surdas, Tulsidas, Mirabai and the Kabir collections, the one entry the card was about was the one missing from it.</p>
+
+  <p>The fix is to reserve a row rather than join the queue: pack the entry alone into one row, then pack the neighbours into what is left. It also gives every card a fixed shape — you are the top line, everyone else is below — instead of a position that moves from card to card.</p>
+
+  <h2>Packing in pixels, and counting what does not fit</h2>
+
+  <p>Row packing happens in <strong>pixel space, not year space</strong>. On a logarithmic axis "four years apart" means something entirely different at 66 Ma than at 1555, whereas "four pixels apart" is what actually decides whether two bars read as separate — at any zoom level.</p>
+
+  <p>First-fit interval packing, six rows maximum, and one invariant carries the honesty: <code>rows.flat().length + hidden</code> always equals the number of entries in view. <strong>Overflow is counted, never discarded</strong>, so the "+N more" the renderer draws is a number you can trust. The same instinct appears one function down — an entry whose lane is missing from the taxonomy falls through to <code>global</code> rather than disappearing, because a missing lane is a data bug and a silently dropped entry hides it. Hit testing pads each target by 10px so a 3px bar stays clickable, but ties are broken against the <em>drawn</em> edges, so the padding never decides which bar you meant.</p>
+
+  <h2>Two payload shapes, for two access patterns</h2>
+
+  <p>The client answers search, the year slice and visible-window culling from one file. All three are interval queries over the whole dataset, so none of them can afford a round trip — which forces that file to be complete, which in turn forces it to be small.</p>
+
+  <p>So <code>spine.json</code> is an array-of-arrays with a field list: 13 columns, one row per entry, aliases pipe-joined into a single string so the row stays flat, and flags packed into an integer. All 522 entries come to <strong>58 KB</strong>. Everything a reader only sees after clicking — summaries, significance, notes, sources, images and their licences — lives in era bundles totalling 342 KB across 20 files, fetched lazily and cached, with failures deliberately <em>not</em> cached.</p>
+
+  <p>The bundles are bucketed by era rather than hashed, because reads are temporally local: a year slice or a zoomed window touches a handful of adjacent eras, not every shard. And the bucket boundaries follow <strong>entry density rather than elapsed time</strong> — the Mesozoic is one bucket covering 186 million years, while 1500 CE onward gets a bucket per century. The century ladder is extended one century past the present, so an <code>ongoing</code> entry whose end bound tracks the current year always has a bucket to live in.</p>
+
+  <h2>The data is the risky part, and the repo says so</h2>
+
+  <p>This is the section I would want to read first in someone else's project of this shape, and it is the one most timelines skip. The statement is at the top of <code>pipeline/citations.py</code>:</p>
+
+  <div class="callout warn">
+    <b>The dataset was written from a model's knowledge rather than researched</b>, so an invented citation would be worse than none at all — it would look verified.
+  </div>
+
+  <p>So nothing is asserted. The citation pass fetches each article, follows redirects to the canonical title, and looks for the entry's own dates in the article's opening section. Entries whose dates the article does <strong>not</strong> mention are reported rather than hidden, because those are exactly the ones worth a human's attention. Deep-time entries are recorded as <em>unchecked</em> rather than failed, since no article prints 2.1 Ga as a bare number. And the module is explicit about what it has actually established: these are tertiary sources, they point a reader at where a dispute is documented, and they are not evidence that the bracket in this dataset is right.</p>
+
+  <p>Images draw the same line, and it is the cleanest expression of the principle in the repo. <strong>Which</strong> picture suits an entry is an editorial judgement, so the entry-to-file mapping is curated by hand. <strong>What that file's licence is</strong> is a matter of fact, so it is fetched from the Commons API rather than assumed — an image whose terms you guessed at is one you are publishing unlawfully. <code>license</code> and <code>source</code> are required fields, not optional ones; credit and licence are displayed with every picture because most are CC BY-SA and that is a condition of use; and the URL validator refuses anything that is neither <code>https</code> nor a path under <code>images/</code>, with no traversal and no absolute paths, so a manifest can never point the page outside its own image directory.</p>
+
+  <p>The loader is strict in the same spirit — an unknown field is an error naming the file and the entry, a duplicate id is an error rather than a silent overwrite, and a required field that is present but blank is an error too. Without that last check a bare <code>title:</code> becomes the literal string "None" and rides all the way through to the rendered timeline. A typo that is silently ignored produces a timeline that is quietly wrong rather than obviously broken.</p>
+
+  <p>And where a religious tradition holds a text to be contemporaneous or eternal, the entry's <code>note</code> says so plainly rather than presenting the academic dating as settled. It is a reference tool, not an argument.</p>
+
+  <h2>498 tests, none of which need a browser</h2>
+
+  <p>The geometry is pure, and that is the entire test strategy. <code>timescale.js</code>, <code>layout.js</code>, <code>slice.js</code>, <code>context.js</code>, <code>wrap.js</code>, <code>search.js</code>, <code>router.js</code>, <code>format.js</code> and <code>title.js</code> take no DOM, no fetch and no storage; <code>timeline.js</code> draws on a canvas, handles input and owns nothing else. <code>wrap.js</code> is handed a <em>measuring function</em> rather than a canvas, so text layout is testable without a font.</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">make test</span></div>
+<pre><code>$ node --test site/js/
+# tests 296
+# suites 52
+# pass 296
+# fail 0
+
+$ pytest -q
+........................................................................ [ 35%]
+........................................................................ [ 71%]
+..........................................................               [100%]
+202 passed</code></pre>
+  </div>
+
+  <p>One of those files is really a test of judgement rather than of code. <code>test_date_agreement.py</code> pins down what "our bracket agrees with Wikidata" is allowed to mean: a point inside the bracket agrees, a point on the edge agrees, and outside it the tolerance is exactly one year anywhere inside recorded history — so 1858 corroborates a 1526–1857 bracket and 2150 does not. The tolerance then <em>scales</em> for deep time, one percent of the magnitude, because one year is the right slack for 1526 and meaningless at 3.9 million, where a BP-offset date and a round figure differ by thousands while meaning the same thing. Crucially, <strong>no Wikidata dates at all is not agreement</strong> — the alternative is a silent pass for every entry nobody has data for, which is the most comfortable and least useful outcome available.</p>
+
+  <h2>A phone is not a narrow desktop</h2>
+
+  <p>Everything had been sized for a wide screen and then inherited by the phone, where 11px text on a 14px bar reads as fine print. So bars get <em>taller</em> on a phone and type gets <em>larger</em>, and rows no longer shrink to fit the screen — there are more of them than fit, and the chart scrolls.</p>
+
+  <p>Below 560px the lane-name column disappears entirely and each lane gets a name strip above it instead. The arithmetic is the argument: a 96px gutter was <strong>26% of a 375px screen, leaving 279px for 4.5 billion years</strong>.</p>
+
+  <p>Lane names wrap rather than truncate. Truncation was the old behaviour and at phone width every multi-word lane came out as "Centr…", "Ameri…", "Scien…", which names nothing; now only a single word too wide for the column is ever cut, and then only that word. Bar labels got the opposite fix — a bar too narrow for its whole title used to draw nothing at all, so it now shows as much as fits, cut at a separator rather than mid-word. With one exception: if all that fits is "The…", nothing is drawn, because an article alone names nothing and the space is better left empty.</p>
+
+  <h2>A different name in India</h2>
+
+  <p>Small thing, and my favourite file in the repo. Opened from an Indian timezone or an <code>en-IN</code> locale, the site calls itself <em>Aap chronology samajhiye</em> rather than <em>Chronological History</em>.</p>
+
+  <p>What makes it worth mentioning is how it decides. <code>title.js</code> is pure — it is handed the environment rather than reading it, so the decision is testable without a browser and without pretending to be in Mumbai. There is no geolocation and no IP lookup; the only signals are the two the browser already volunteers, the machine's timezone and the reader's chosen locales, so nothing about the reader leaves the page. <code>Asia/Calcutta</code> counts as well as <code>Asia/Kolkata</code>, because some systems still report the older name for the same zone. And a bare language subtag does not count: <code>hi</code> says Hindi, not India. The region subtag is never the first one, which matters more than it sounds — <strong><code>in</code> on its own is the deprecated code for Indonesian</strong>, and reading it as India would put a Hindi pun in front of readers in Jakarta.</p>
+
+  <h2>What is not built</h2>
+
+  <p><code>docs/deep-time-animation.md</code> is a feasibility answer with no code behind it: a procedurally drawn, risograph-styled view of the Earth at whatever moment the timeline is sitting on, scrubbed by the cursor rather than played. Its conclusion is that the hard parts are not the ones people expect. Animation performance is a non-issue. The three that actually decide it are <strong>span</strong> — plate reconstructions are credible back to roughly 600 Ma, so for about 87% of this timeline there is no map to draw; <strong>licensing</strong> — every image on the site carries a resolved Commons licence, and the famous palaeogeographic maps mostly do not permit reuse; and <strong>taste</strong> — a scene that says "it rained for millennia" asserts something the evidence supports only loosely, and an animation makes that kind of smoothing very easy.</p>
+
+  <p>There is also a selection criterion in there I enjoyed: pick scenes whose content is <em>repetition</em>, because that is what looks rich for very little code. Ice, forest, falling rain and Cambrian body plans repeat well. <strong>Dinosaurs repeat badly</strong> — a dinosaur is a one-off silhouette rather than a pattern, and it is the scene most likely to look amateur.</p>
+
+  <p>The Wikidata importer works and <code>data/imported/</code> exists, but the built counts are <code>curated: 522, imported: 0</code>. Breadth via SPARQL is planned, with curated entries always winning on merge. Coverage today is deliberately deep on the Indian subcontinent — Vedic period, scriptural composition, Bhakti-era saints, the dynasties, the Mughals — with enough world context that any year you pick shows meaningful parallels.</p>
+
+  <p>It is live at <a href="https://shivam1410.github.io/chronological-history/" target="_blank" rel="noreferrer">shivam1410.github.io/chronological-history<span class="sr-only"> (opens in new tab)</span></a>. Try 1555, or 1947, or drag the axis back past the asteroid.</p>
+
+  <div class="next-links">
+    <a href="/projects/nfc-explorer.html">NFC Explorer →</a>
+    <a href="/projects/tick-tock-mac.html">Tick-Tock for Mac →</a>
+    <a href="/projects/ai-feed.html">AI Feed →</a>
+    <a href="/">← back to index</a>
+  </div>
+
+  </main>
+</div>
+
+<button id="top-btn" type="button" title="Back to top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="cmdk-overlay" id="cmdk-overlay" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="cmdk-input-row">
+      <span class="cmdk-prompt" aria-hidden="true">›</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Search the site, or run a command…" autocomplete="off" spellcheck="false" aria-label="Search input">
+      <kbd class="cmdk-esc">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list"></ul>
+    <div class="cmdk-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="/assets/search-index.js"></script>
+<script src="/assets/site.js"></script>
+<script data-goatcounter="https://shivam1410.goatcounter.com/count"
+        async src="/assets/vendor/count.js"></script>
+</body>
+</html>
