@@ -65,9 +65,31 @@
     <span><a href="https://github.com/shivam1410/chronological-history" target="_blank" rel="noreferrer">source ↗<span class="sr-only"> (opens in new tab)</span></a></span>
   </div>
 
-  <p>Every timeline I have used answers <em>when</em>. Almost none of them answer <em>meanwhile</em>. You can look up the Mughal Empire and get 1526–1857, look up Akbar and get 1542–1605, and still have no feel for the fact that those are one story at two magnifications — or that while Akbar was staging public debates between rival faiths, Europe was in the middle of its wars of religion and Tulsidas was writing in Awadhi a few hundred miles away.</p>
+  <h2>What it actually shows</h2>
 
-  <p>So: one continuous axis from the formation of the Earth to the present, with parallel regional lanes, and a second view that cuts the entire dataset at a single year. <strong>522 curated entries across 13 lanes, no backend, no framework, and no build step in the browser.</strong> Python turns hand-written YAML into JSON; GitHub Pages serves the result as files.</p>
+  <p>You land on a chart. Time runs left to right along the top — 4.54 billion years ago at one end, this year at the other — and under it sit <strong>thirteen horizontal lanes</strong>, one per region: Earth &amp; Life, the Indian Subcontinent, East &amp; Southeast Asia, Central Asia &amp; the Steppe, West Asia &amp; Persia, Europe &amp; Mediterranean, Africa, the Americas, Oceania, then Science, Philosophy, Art &amp; Culture, and a Global lane for things that belong to nowhere in particular.</p>
+
+  <p>Each of the 522 entries is a bar covering the years it spans, or a small diamond if it happened in one. So <strong>reading down a column tells you what was going on everywhere at once, and reading along a lane tells you what followed what.</strong> That is the whole idea: you can look up the Mughal Empire and get 1526–1857, look up Akbar and get 1542–1605, and still have no feel for the fact that they are one story at two magnifications — or that while Akbar was holding public debates between rival faiths, Europe was in the middle of its wars of religion.</p>
+
+  <h3>Moving around</h3>
+
+  <p>Drag to pan, scroll or pinch to zoom. Seven buttons jump to a named stretch — Hadean, Mesozoic, Ice Age, Bronze Age, Classical, Medieval, Modern — so no part of 4.54 billion years is more than one click away from any other. There are <em>From</em> and <em>To</em> fields that take <code>4.54 Ga</code>, <code>66 Ma</code>, <code>12 ka</code>, <code>500 BCE</code> and <code>1526</code> equally, each with a dropdown of boundaries nobody would think to type — "2.58 Ma, Pleistocene begins" is only obvious if you already knew it. A minimap along the bottom shows where in the whole range you are sitting, and can be dragged to set the window directly. <code>/</code> focuses the search box.</p>
+
+  <p>Two behaviours are worth knowing because they are not obvious from looking. Clicking a lane's name <strong>collapses it</strong> into a single thin band, so you can flatten the regions you are not reading. And once the window narrows to under two thousand years, the Indian Subcontinent lane <strong>splits into North, South, East and West India, the Deccan, Himalaya &amp; Tibet, and Sri Lanka</strong> — only that one lane, because expanding all thirteen would leave you with about thirty-five rows.</p>
+
+  <h3>Clicking something</h3>
+
+  <p>Click a bar and a card opens — a drawer from the right on a desktop, a sheet from the bottom on a phone: what kind of thing it is, its dates, a picture with its Wikimedia credit and licence, a summary, and why it matters. If the dating is soft the card says so in its own words — <em>"Dates are approximate"</em>, or <em>"Scholars disagree about these dates"</em> — and an <em>On the dating</em> note explains the dispute where there is one.</p>
+
+  <p>Then two lists that deliberately answer different questions. <strong>In this lane</strong> is a small strip of the entry's own region showing what came before it, beside it and after it, with <em>Earlier</em> and <em>Later</em> buttons to walk along. <strong>At the same time</strong> looks outward instead — the rest of the world, meanwhile. Below those: related entries, links to read the text itself where one exists, the sources behind the dating, and a Wikidata id. While a card is open the rest of the timeline <strong>dims to what overlaps it</strong>, so the answer is visible on the chart and not only in the list.</p>
+
+  <h3>Cutting the whole thing at one year</h3>
+
+  <p>The second view is the one that justifies the project. Click the axis, put the same year in both date fields, or go straight to <code>#/year/1555</code>, and instead of a chart you get a <strong>cross-section</strong>: every entry underway in that year, grouped by region, each annotated with how far into its own span it had got. Steppers move you a year, a decade or a century either way, and one link puts you back on the timeline at the same spot. That view gets a section of its own below, because its interesting parts are all refusals to overstate.</p>
+
+  <h3>Underneath</h3>
+
+  <p>522 entries written by hand as YAML, compiled by a small Python pipeline into JSON that GitHub Pages serves as plain files. <strong>No backend, no database, no framework, and no build step in the browser</strong> — about 3,800 lines of vanilla ES modules drawing onto a canvas. Nothing to install and nothing to run; the deployed site is files on a CDN.</p>
 
   <h2>The axis: why a logarithm is the wrong answer</h2>
 
@@ -122,7 +144,7 @@
 
   <h2>The year slice — what a bar cannot draw</h2>
 
-  <p>Open <code>#/year/1555</code>, double-click the axis, or put the same year in both date fields. This is the view that justifies the project. Real output, 52 entries deep, abridged:</p>
+  <p>Here is what <code>#/year/1555</code> actually returns — real output, 52 entries deep, abridged:</p>
 
   <div class="term">
     <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">#/year/1555 — 52 entries underway</span></div>
