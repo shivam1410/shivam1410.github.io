@@ -28,7 +28,6 @@ assets/
 projects/
   activity-hub.html             write-up: on-device LLM activity tracker
   chronological-history.html    write-up: 4.54 Ga interactive timeline
-  gi-hub.html                   write-up: shared on-device inference runtime
   local-expenses.html           write-up: SMS-driven expense tracker
   nfc-explorer.html             write-up: Android NFC inspection tool
   sketch-seed.html              write-up: 100-day drawing habit app

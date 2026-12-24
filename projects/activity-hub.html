@@ -241,13 +241,13 @@ other client  ──┘       └─ InferenceService  (foreground, bound)
 
   <p>Activity Hub itself now contains no model code at all. It binds to the service, streams tokens back across the Binder boundary, and is otherwise ignorant of what is running on the other side. The AIDL surface and the Kotlin bridge are <em>generated</em> at build time by an Expo config plugin, which rewrites them into the <code>android/</code> tree on every prebuild — because <code>expo prebuild --clean</code> regenerates that directory wholesale and anything hand-edited there is already gone.</p>
 
-  <p>That runtime has since become its own project, with a second consumer app bound to it. <a href="/projects/gi-hub.html">The gi-hub write-up</a> covers the AIDL contract, the engine-swapping design, and the four ways Android actively resists sharing a model between processes.</p>
+  <p>That runtime has since become its own project, with a second consumer app bound to it.</p>
 
   <h2>What it costs to ask</h2>
 
   <p>A question runs two passes — planner, then synthesis — so the round trip is roughly double a single inference: <strong>about twelve seconds end to end</strong> on a Pixel 7a. Slow for a search box. Perfectly fine for a question you ask your own diary.</p>
 
-  <p>That it is twelve seconds and not two minutes is entirely the runtime's doing. The first working version took about seventy seconds for the planner pass <em>alone</em>, and getting it to seven took three phases and one instructive dead end — a quantisation format that was slower despite being "better", a build flag whose absence silently disables the accelerator you just enabled, and a GPU backend that looked like progress and wasn't. That work belongs to gi-hub rather than to this app, so it lives there: <a href="/projects/gi-hub.html">70 seconds to 7 →</a>.</p>
+  <p>That it is twelve seconds and not two minutes is entirely the runtime's doing. The first working version took about seventy seconds for the planner pass <em>alone</em>, and getting it to seven took three phases and one instructive dead end — a quantisation format that was slower despite being "better", a build flag whose absence silently disables the accelerator you just enabled, and a GPU backend that looked like progress and wasn't. That work belongs to gi-hub rather than to this app.</p>
 
   <h2>Where it stands</h2>
 
