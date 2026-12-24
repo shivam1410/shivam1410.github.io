@@ -71,7 +71,7 @@
       "name": "Activity Hub",
       "description": "Offline-first Android app that reconstructs a day from notifications, call logs, app usage, geofences and Health Connect, then answers questions about it using a language model running on the device.",
       "url": "https://shivam1410.github.io/projects/activity-hub.html",
-      "keywords": ["React Native", "Expo", "SQLite", "Android", "Kotlin", "AIDL", "llama.cpp", "LiteRT-LM"]
+      "keywords": ["React Native", "Expo", "SQLite", "Android", "Kotlin", "Gemini Nano"]
     },
     {
       "name": "AI Feed",

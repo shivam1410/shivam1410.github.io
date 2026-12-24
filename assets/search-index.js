@@ -42,7 +42,7 @@ window.SITE_INDEX = [
     where: 'projects.json',
     url: '/projects/activity-hub.html',
     tags: ['project', 'android', 'react native', 'expo', 'llm', 'on-device', 'sqlite'],
-    text: 'An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. Ask it a question in plain English and a language model running on the phone plans a query, runs SQL against the local database, and answers in about 12 seconds. Nothing leaves the device. React Native, Expo, SQLite, Android native, llama.cpp, Qwen 2.5, Gemma.'
+    text: 'An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. Ask it a question in plain English and a language model running on the phone plans a query, runs SQL against the local database, and answers in a sentence. Nothing leaves the device. React Native, Expo, SQLite, Android native, Gemini Nano.'
   },
   {
     title: 'Tick-Tock (Activity Hub) — the quick-capture widget',
@@ -69,8 +69,8 @@ window.SITE_INDEX = [
     title: 'Tick-Tock (Activity Hub) — Ask Anything pipeline',
     where: 'article',
     url: '/projects/activity-hub.html',
-    tags: ['llm', 'planner', 'sql', 'aidl', 'binder', 'gi-hub', 'latency'],
-    text: 'Natural language questions run in three passes on the phone: a planner that returns JSON choosing a tool and a date range, plain TypeScript that turns the JSON into a parameterised SQL query, and a synthesis pass that turns rows into a sentence. The model never writes SQL. Because it pays for a planner pass and a synthesis pass, the round trip is about twelve seconds end to end on a Pixel 7a. The runtime lives in a separate APK, gi-hub, hosting a single engine lent to consumer apps over a bound AIDL service — one model on disk, one 1.3 GB footprint, one KV cache.'
+    tags: ['llm', 'planner', 'sql', 'gemini nano', 'ml kit', 'aicore'],
+    text: 'Natural language questions run in three passes on the phone: a planner that returns JSON choosing a tool and a date range, plain TypeScript that turns the JSON into a parameterised SQL query, and a synthesis pass that turns rows into a sentence. The model never writes SQL. The model is Gemini Nano through the ML Kit GenAI Prompt API, shared by the system through AICore, so the app ships no weights. There is no grammar support, so replies go through a defensive parser, and no fallback to a cloud model.'
   },
   {
     title: 'AI Feed',
@@ -101,11 +101,11 @@ window.SITE_INDEX = [
     text: 'Expense tracking that stops asking you to type. Reads bank SMS and UPI notifications, then uses an on-device model to sort real transactions from marketing spam. Splits bills in exact integer paise so a rupee is never created or lost, and moves everything to a new phone over a QR-paired peer-to-peer channel. React Native, Expo, SQLite, Gemini Nano, Nearby Connections. Recurring transactions, budgets, shared lists, Google Sheets sync.'
   },
   {
-    title: 'Local Expenses — two engines behind one interface',
+    title: 'Local Expenses — on-device extraction',
     where: 'article',
     url: '/projects/local-expenses.html',
-    tags: ['gemini nano', 'ml kit', 'aicore', 'llmengine', 'fallback', 'promotion classifier', 'grammar'],
-    text: 'The orchestrators talk to a single LlmEngine interface with two implementations: Gemini Nano via the ML Kit GenAI Prompt API on capable Pixel devices, and the gi-hub bound service as the widest-supported fallback. getActiveEngine resolves the preference to something that actually works and falls back transparently. The promotion classifier labels an extracted message transaction or promotion, constrained by a grammar whose entire output space is two JSON objects — because Indian bank SMS is roughly four parts marketing to one part real transaction.'
+    tags: ['gemini nano', 'ml kit', 'aicore', 'llmengine', 'promotion classifier'],
+    text: 'The orchestrators talk to a small LlmEngine interface backed by Gemini Nano via the ML Kit GenAI Prompt API. The app ships no model, and never falls back to a cloud one. JSON extraction and repair is the safety net, because the API cannot enforce an output shape. The promotion classifier labels an extracted message transaction or promotion, and only two JSON answers are accepted — because Indian bank SMS is roughly four parts marketing to one part real transaction.'
   },
   {
     title: 'Local Expenses — money and pairing',

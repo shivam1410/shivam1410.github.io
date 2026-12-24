@@ -57,8 +57,8 @@
   <div class="meta">
     <span>Aug 2026</span>
     <span>React Native · Expo · SQLite</span>
-    <span>Android 15+ · Kotlin · AIDL</span>
-    <span>llama.cpp → LiteRT-LM</span>
+    <span>Android 15+ · Kotlin</span>
+    <span>Gemini Nano</span>
     <span>built with Claude Code</span>
     <span>private repo</span>
     <span><a href="/tick-tock/privacy/">privacy policy</a></span>
@@ -217,46 +217,31 @@ public void onNotificationRemoved(StatusBarNotification sbn) {}</code></pre>
     <li><strong>Synthesis.</strong> The rows come back and the model turns them into a sentence.</li>
   </ol>
 
-  <p>That split matters more than the model choice. A 1.5B-parameter model asked to emit SQL directly is a liability; the same model asked to fill in four fields of a JSON object is reliable enough to ship. Keeping the model in the role of <em>classifier and narrator</em> rather than <em>query author</em> is what makes small-model inference usable.</p>
+  <p>That split matters more than the model choice. A small model asked to emit SQL directly is a liability; the same model asked to fill in four fields of a JSON object is reliable enough to ship. Keeping the model in the role of <em>classifier and narrator</em> rather than <em>query author</em> is what makes small-model inference usable.</p>
 
-  <h2>One runtime, many apps</h2>
+  <h2>The model I don't ship</h2>
 
-  <p>The first version loaded model weights inside Activity Hub. That works exactly until you want a second app to do the same thing — and then you are holding two copies of a gigabyte-plus model in RAM on a phone.</p>
+  <p>The model is <strong>Gemini Nano</strong>, reached through the ML Kit GenAI Prompt API. The weights belong to Android: they live in AICore, a system service, and every app that asks shares the same copy. Tick-Tock ships no weights and no inference engine of its own.</p>
 
-  <p>So the runtime moved out into its own APK, <code>gi-hub</code>, which hosts a single engine and lends it to consumers over a bound AIDL service:</p>
+  <p>Earlier versions did it the hard way. First the weights were loaded inside the app, then they moved to a separate APK, <code>gi-hub</code>, so that a second app could share them. It worked, but it was a whole extra app to install and maintain in order to provide something the phone already had. I removed it.</p>
 
-  <div class="term">
-    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">architecture</span></div>
-<pre><code>activity-hub  ──┐
-expense app   ──┼──►  gi-hub (APK)
-other client  ──┘       └─ InferenceService  (foreground, bound)
-                             ├─ IInferenceService   streaming + grammar
-                             ├─ ISimpleInference    init / generate / shutdown
-                             └─ engines: LiteRT-LM · llama.cpp
+  <h2>What that costs</h2>
 
-                        one model on disk
-                        one ~1.3 GB RAM footprint
-                        one KV cache</code></pre>
-  </div>
+  <p>Two things, and both shaped the code:</p>
 
-  <p>Activity Hub itself now contains no model code at all. It binds to the service, streams tokens back across the Binder boundary, and is otherwise ignorant of what is running on the other side. The AIDL surface and the Kotlin bridge are <em>generated</em> at build time by an Expo config plugin, which rewrites them into the <code>android/</code> tree on every prebuild — because <code>expo prebuild --clean</code> regenerates that directory wholesale and anything hand-edited there is already gone.</p>
-
-  <p>That runtime has since become its own project, with a second consumer app bound to it.</p>
-
-  <h2>What it costs to ask</h2>
-
-  <p>A question runs two passes — planner, then synthesis — so the round trip is roughly double a single inference: <strong>about twelve seconds end to end</strong> on a Pixel 7a. Slow for a search box. Perfectly fine for a question you ask your own diary.</p>
-
-  <p>That it is twelve seconds and not two minutes is entirely the runtime's doing. The first working version took about seventy seconds for the planner pass <em>alone</em>, and getting it to seven took three phases and one instructive dead end — a quantisation format that was slower despite being "better", a build flag whose absence silently disables the accelerator you just enabled, and a GPU backend that looked like progress and wasn't. That work belongs to gi-hub rather than to this app.</p>
+  <ul>
+    <li><strong>No grammar support.</strong> The Prompt API cannot be forced to emit valid JSON, so the planner's reply goes through a defensive parser. If it still makes no sense, the model gets a second go at answering in plain words before the app reports an error.</li>
+    <li><strong>No fallback engine.</strong> On a phone without Gemini Nano, Ask Anything says so and stops. It never quietly hands the question to a cloud model.</li>
+  </ul>
 
   <h2>Where it stands</h2>
 
-  <p>It runs on my phone every day. Calls, outings, sleep and app-usage capture are stable; notes, journalling, to-dos and home-screen widgets grew out of it because once you have a reliable local timeline, everything else wants to hang off it. The shared-inference APK is the piece still moving fastest.</p>
+  <p>It runs on my phone every day. Calls, outings, sleep and app-usage capture are stable; notes, journalling, to-dos and home-screen widgets grew out of it because once you have a reliable local timeline, everything else wants to hang off it.</p>
 
   <p>The design constraint that paid off most was refusing to have a backend. It forced every feature to answer "what happens with no network?" up front, which is why the integrations are mirrors rather than storage, why there are three independent ways to get your data out, and why the language model runs on the phone. None of that was principle — it was just the only way to build it.</p>
 
   <div class="callout warn">
-    <b>Not open source (yet).</b> The repo carries an uncomfortable amount of my actual life in its fixtures and test data. If you are building something adjacent and want the notification-patch details or the AIDL contract, <a href="mailto:gargshivam482@gmail.com">email me</a> — I am happy to share those pieces.
+    <b>Not open source (yet).</b> The repo carries an uncomfortable amount of my actual life in its fixtures and test data. If you are building something adjacent and want the notification-patch details, <a href="mailto:gargshivam482@gmail.com">email me</a> — I am happy to share them.
   </div>
 
   <div class="next-links">

@@ -15,7 +15,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shivam1410.github.io/projects/local-expenses.html">
 <meta property="og:title" content="Local Expenses — expense tracking that stops asking you to type">
-<meta property="og:description" content="Two interchangeable on-device LLM engines, integer-paise split math, and a QR-paired peer-to-peer transfer. No server.">
+<meta property="og:description" content="On-device Gemini Nano, integer-paise split math, and a QR-paired peer-to-peer transfer. No server.">
 <meta name="twitter:card" content="summary">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +57,7 @@
   <div class="meta">
     <span>Dec 2025 → present</span>
     <span>React Native · Expo · SQLite</span>
-    <span>Gemini Nano + gi-hub</span>
+    <span>Gemini Nano</span>
     <span>Nearby Connections</span>
     <span>built with Claude Code</span>
     <span>private repo</span>
@@ -67,35 +67,27 @@
 
   <p>But the data already exists. Every card swipe and UPI payment generates an SMS or a notification within seconds. The problem was never capture — it was that reading those messages reliably is genuinely hard, and until recently the only way to do it well was to ship them to somebody's server.</p>
 
-  <h2>Two engines behind one interface</h2>
+  <h2>One engine, and it isn't mine</h2>
 
-  <p>Transaction extraction runs on the phone. The orchestrators never talk to a model directly — they talk to a single <code>LlmEngine</code> interface with two implementations behind it:</p>
+  <p>Transaction extraction runs on the phone, on <strong>Gemini Nano</strong> through the ML Kit GenAI Prompt API. The weights live in AICore, a system service, so the app ships no model of its own. The orchestrators still never talk to it directly — they go through a small <code>LlmEngine</code> interface that can do two things: say whether the model is ready, and generate.</p>
 
-  <table class="data">
-    <thead><tr><th>Engine</th><th>Runtime</th><th>Availability</th></tr></thead>
-    <tbody>
-      <tr><td><code>gemininano</code></td><td>Gemini Nano via ML Kit GenAI Prompt API (AICore)</td><td>Capable devices only (Pixel 9/10 class). Default where usable.</td></tr>
-      <tr><td><code>gihub</code></td><td>gi-hub bound service — Gemma via LiteRT, Qwen via llama.cpp</td><td>The widest-supported fallback.</td></tr>
-    </tbody>
-  </table>
+  <p>There used to be a second engine behind that interface, a companion app called gi-hub that hosted open models for phones without Gemini Nano. I removed it. The trade is plain: on a phone without Gemini Nano, the AI features are unavailable, and nothing is sent to a cloud model instead.</p>
 
-  <p>The preference is persisted, but <code>getActiveEngine()</code> resolves it to something that actually works — if Gemini Nano is selected on a device where the model was never downloaded, or on the wrong platform entirely, it transparently falls back to gi-hub. Callers never special-case it.</p>
-
-  <p>Making that swap invisible forced a useful discipline. The two runtimes do not have the same capabilities: llama.cpp enforces GBNF grammars hard, and the Prompt API has no grammar support at all. So the grammar is treated strictly as an optimisation, and <strong>JSON extraction and repair at the orchestrator is the real safety net</strong> — validated against the user's actual category catalogue. Never trust the raw output shape, on either engine.</p>
+  <p>Supporting both left a useful discipline behind. The Prompt API has no grammar support, so nothing guarantees the shape of what comes back, and <strong>JSON extraction and repair at the orchestrator is the real safety net</strong> — validated against the user's actual category catalogue. Never trust the raw output shape.</p>
 
   <h2>The classifier that earns its keep</h2>
 
   <p>The single highest-value model call in the app is also the smallest. Indian bank SMS traffic is maybe one part real transaction to four parts marketing: cashback offers, pre-approved loans, reward-point expiry, "you have won" spam — much of it formatted to look exactly like a debit alert, because that is what gets opened.</p>
 
-  <p>A naive regex extractor turns all of it into expenses, and the user gets a ledger full of imaginary spending. So once a message has been extracted into a candidate transaction, it goes to a classifier that labels it <code>transaction</code> or <code>promotion</code>, constrained by a grammar so tiny the model can only emit one of two objects:</p>
+  <p>A naive regex extractor turns all of it into expenses, and the user gets a ledger full of imaginary spending. So once a message has been extracted into a candidate transaction, it goes to a classifier that labels it <code>transaction</code> or <code>promotion</code>, with a prompt that allows only two answers:</p>
 
   <div class="term">
-    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">the entire output space</span></div>
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">the only accepted answers</span></div>
 <pre><code>{"label":"transaction"}
 {"label":"promotion"}</code></pre>
   </div>
 
-  <p>Hard-enforced on llama.cpp, best-effort on Gemma — and parsed defensively regardless. This is the shape I keep coming back to with small models: do not ask them to produce your data structure, ask them to make one decision you can validate in a line of code.</p>
+  <p>Nothing forces the model to comply, so the reply is parsed defensively and anything else is rejected. This is the shape I keep coming back to with small models: do not ask them to produce your data structure, ask them to make one decision you can validate in a line of code.</p>
 
   <h2>Splitting money without losing any</h2>
 
@@ -137,7 +129,7 @@
 
   <h2>What I would tell someone starting this</h2>
 
-  <p>The interesting engineering was not the model. It was the boundaries around it: a validation catalogue so hallucinated categories cannot enter the database, integer arithmetic so splitting is provably conservative, a two-value QR handshake so a local transport becomes an authorised one, and an engine interface that lets the best available runtime win per device without any caller knowing.</p>
+  <p>The interesting engineering was not the model. It was the boundaries around it: a validation catalogue so hallucinated categories cannot enter the database, integer arithmetic so splitting is provably conservative, a two-value QR handshake so a local transport becomes an authorised one, and an engine interface thin enough to drop a whole runtime from behind it.</p>
 
   <p>The model is the least reliable component in the system. Everything above is the scaffolding that makes it safe to depend on anyway.</p>
 
