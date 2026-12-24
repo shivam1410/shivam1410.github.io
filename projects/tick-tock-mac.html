@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+oJuTOf/nDac5fpYYmNElfHJ8agrEsdUL5Lwx3SxMA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shivam1410.goatcounter.com; connect-src 'self' https://shivam1410.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</title>
+<title>InSpect for Mac — recording the meetings you attended, without ever hearing one</title>
 <meta name="description" content="A macOS menu-bar app that writes the meetings you actually attended onto your calendar by watching which app holds the microphone. It never records audio, and it never asks for microphone permission — it cannot. Now also logs time to Toggl and holds the day's note, opened from a screen corner macOS will not let an app have.">
 <meta name="author" content="Shivam Garg">
 <link rel="canonical" href="https://shivam1410.github.io/projects/tick-tock-mac.html">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shivam1410.github.io/projects/tick-tock-mac.html">
-<meta property="og:title" content="Tick-Tock for Mac — recording the meetings you attended, without ever hearing one">
+<meta property="og:title" content="InSpect for Mac — recording the meetings you attended, without ever hearing one">
 <meta property="og:description" content="Detecting meetings from a CoreAudio property instead of a microphone. A pure session engine, 1,044 tests in a second, a hot corner built because macOS will not share its own, and three ways a note-saving API can destroy your writing.">
 <meta name="twitter:card" content="summary">
 
@@ -51,7 +51,7 @@
   <main id="main">
 
   <p class="kicker">project · macos · swift</p>
-  <h1>Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</h1>
+  <h1>InSpect for Mac — recording the meetings you attended, without ever hearing one</h1>
   <p class="subtitle">A menu-bar app that writes the calls you actually took onto your calendar, by watching which application is holding the microphone. It never records audio — and it never asks for microphone permission, because it has no way to use one.</p>
 
   <div class="meta">
@@ -70,7 +70,7 @@
   <p>So: reconstruct the day from signals the machine already emits, and let a human confirm the result. Same premise as <a href="/projects/activity-hub.html">the Android app of the same name</a>. On a phone the richest signals are notifications, call logs and geofences. On a Mac there is one that beats all of them — <strong>which application is holding the microphone.</strong> Nothing else so cleanly separates "I was in a call" from "I had Zoom open".</p>
 
   <div class="callout">
-    <b>Two apps, one name, on purpose.</b> <a href="/projects/activity-hub.html">Tick-Tock on Android</a> reconstructs a day from what a phone leaks; this one does it from what a Mac leaks. They share the premise and nothing else — no code, no sync, no account between them. Both were built under the working name <em>Activity Hub</em>, which is still what the repos and directories say, for a reason further down that turns out not to be laziness.
+    <b>Two apps, one name, on purpose.</b> <a href="/projects/activity-hub.html">InSpect on Android</a> reconstructs a day from what a phone leaks; this one does it from what a Mac leaks. They share the premise and nothing else — no code, no sync, no account between them. Both were built under the working name <em>Activity Hub</em>, which is still what the repos and directories say, for a reason further down that turns out not to be laziness.
   </div>
 
   <p>It has since grown two things that are not about microphones at all: a detected meeting can be logged to <strong>Toggl Track</strong> as well as written to a calendar, and the day's note lives in <strong>Notion</strong>, opened from a screen corner and edited in the app. Both are further down, and both turned out to be more interesting than the feature descriptions suggest — one because of a three-valued answer collapsed into a boolean, the other because macOS will not let an app have a hot corner.</p>
@@ -88,7 +88,7 @@
   <p>You can check the claim rather than take it, which is the only reason it is worth making. The shipped bundle declares two usage descriptions and no third:</p>
 
   <div class="term">
-    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">Tick-Tock.app/Contents/Info.plist</span></div>
+    <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">InSpect.app/Contents/Info.plist</span></div>
 <pre><code>NSCalendarsUsageDescription    = …adds an event for each meeting it detects…
 NSAppleEventsUsageDescription  = …checks whether your browser has a Meet call open…
 LSMinimumSystemVersion         = 14.4
@@ -233,7 +233,7 @@ us.zoom.caphost                      ← Zoom's capture host</code></pre>
 
   <p>Two things about the shape of it. <code>TimeTracker</code> is its own target rather than an extension of <code>CalendarWriter</code>, because the two destinations share nothing but the session they are handed, and folding a network client into the EventKit module would make either one untestable alone. And entries use <strong>the same quarter-hour rounding as the calendar events</strong> — two systems disagreeing about when the same meeting happened is worse than either being slightly wrong, and a call that rounds away to nothing is refused here too, by the same check.</p>
 
-  <p>The token lives in the login Keychain rather than in the app's preferences, which is not ceremony: it can read and write a work account's time entries, and a preferences file is readable by anything running as you. Toggl's own auth is the trap that earns a unit test — <strong>the token is the username and the literal string <code>api_token</code> is the password</strong>, and swapping them fails identically forever. Entries also carry <code>created_with: "Tick-Tock"</code>, so an entry this app made can be told from one you typed.</p>
+  <p>The token lives in the login Keychain rather than in the app's preferences, which is not ceremony: it can read and write a work account's time entries, and a preferences file is readable by anything running as you. Toggl's own auth is the trap that earns a unit test — <strong>the token is the username and the literal string <code>api_token</code> is the password</strong>, and swapping them fails identically forever. Entries also carry <code>created_with: "InSpect"</code>, so an entry this app made can be told from one you typed.</p>
 
   <p>But the interesting bug is the idempotency one, because the first version looked correct. It recorded that a meeting <em>had been</em> logged and refused to log it twice. That is a claim about the past, and it was quietly wrong about the present: delete the entry in Toggl and the app still insisted it was there, so the meeting could never be re-logged — while a surviving entry got duplicated on every press.</p>
 
@@ -351,7 +351,7 @@ us.zoom.caphost                      ← Zoom's capture host</code></pre>
 
   <h2>What a rename cannot change</h2>
 
-  <p>The app was called Mac Activity Hub and is now Tick-Tock. Three things kept the old name, because renaming them destroys data or permissions rather than relabelling anything:</p>
+  <p>The app was called Mac Activity Hub, then Tick-Tock, and is now InSpect. Three things kept the old name, because renaming them destroys data or permissions rather than relabelling anything:</p>
 
   <ul>
     <li><strong>The bundle identifier</strong> <code>com.shivam.macactivityhub</code>. macOS keys Calendar, Accessibility and Automation grants to it — and <code>UserDefaults</code> too. Changing it means re-granting every permission and losing every setting.</li>
@@ -369,23 +369,23 @@ us.zoom.caphost                      ← Zoom's capture host</code></pre>
 
   <div class="term">
     <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">what Gatekeeper reports</span></div>
-<pre><code>$ spctl --assess --type execute -vv Tick-Tock.app
-Tick-Tock.app: rejected
+<pre><code>$ spctl --assess --type execute -vv InSpect.app
+InSpect.app: rejected
 origin=Mac Activity Hub Dev
 
-$ codesign -dvv Tick-Tock.app
+$ codesign -dvv InSpect.app
 Authority=Mac Activity Hub Dev
 TeamIdentifier=not set
 
-$ xcrun stapler validate Tick-Tock.app
-Tick-Tock.app does not have a ticket stapled to it.
+$ xcrun stapler validate InSpect.app
+InSpect.app does not have a ticket stapled to it.
 
-$ codesign --verify --deep --strict -v Tick-Tock.app
-Tick-Tock.app: valid on disk
-Tick-Tock.app: satisfies its Designated Requirement</code></pre>
+$ codesign --verify --deep --strict -v InSpect.app
+InSpect.app: valid on disk
+InSpect.app: satisfies its Designated Requirement</code></pre>
   </div>
 
-  <p>Rejected, a self-signed authority, no team identifier, no notarisation ticket — the honest signature of software nobody bought a certificate for. Worth weighing before running it, the same as anything else distributed this way. The last two lines are the ones that matter for diagnosis: the signature is <em>intact</em>. That is why you get the ordinary "cannot verify the developer" block, which has an <strong>Open Anyway</strong> button, rather than <em>"Tick-Tock is damaged and can't be opened"</em>, which is the message for a <em>broken</em> signature and has no such button. If you ever see "damaged", the download truncated — fetch it again.</p>
+  <p>Rejected, a self-signed authority, no team identifier, no notarisation ticket — the honest signature of software nobody bought a certificate for. Worth weighing before running it, the same as anything else distributed this way. The last two lines are the ones that matter for diagnosis: the signature is <em>intact</em>. That is why you get the ordinary "cannot verify the developer" block, which has an <strong>Open Anyway</strong> button, rather than <em>"InSpect is damaged and can't be opened"</em>, which is the message for a <em>broken</em> signature and has no such button. If you ever see "damaged", the download truncated — fetch it again.</p>
 
   <div class="callout">
     <b>The order matters, and this is the part every set of instructions gets wrong.</b> The <strong>Open Anyway</strong> button is <em>created by</em> the blocked launch. It is not a standing setting. Go looking in System Settings first and there is nothing there, which reads as the instructions being wrong rather than as being early.
@@ -447,7 +447,7 @@ mouseLocation → HotCornerWatcher → HotCornerDetector → DailyNote → Notio
 
   <p>The shape of the growth is worth noting, because it was not planned. The app started as one question — which app holds the microphone — and the two features added since are neither about microphones nor about meetings. What they share is the same premise the app began with: <strong>the useful record is the one the machine can produce without being asked</strong>, and the human's job is to confirm it rather than to type it.</p>
 
-  <p>Licensed <strong>Apache-2.0</strong> rather than MIT, deliberately. MIT would permit taking it, renaming it and republishing it as your own, which is the one thing the licence is here to prevent. Apache-2.0 requires attribution, requires stating what changed, and grants no rights to the name — section 6 covers trademarks, so the code may be reused while "Tick-Tock" may not be reused to describe a derivative. None of which actually <em>prevents</em> copying: a signed binary on someone else's Mac is entirely under their control and can be renamed and re-signed in three commands. What the licence does is make stripping authorship a deliberate act rather than an oversight, which is the most any licence achieves.</p>
+  <p>Licensed <strong>Apache-2.0</strong> rather than MIT, deliberately. MIT would permit taking it, renaming it and republishing it as your own, which is the one thing the licence is here to prevent. Apache-2.0 requires attribution, requires stating what changed, and grants no rights to the name — section 6 covers trademarks, so the code may be reused while "InSpect" may not be reused to describe a derivative. None of which actually <em>prevents</em> copying: a signed binary on someone else's Mac is entirely under their control and can be renamed and re-signed in three commands. What the licence does is make stripping authorship a deliberate act rather than an oversight, which is the most any licence achieves.</p>
 
   <p>The repository is still private, so there is no source link or download above — the write-up is the public artefact for now. What is public is the reasoning: three ADRs carry the decisions above, including the one that reversed itself when Notion's API changed under it, which is the only honest way to record a decision that turned out to be contingent rather than principled.</p>
 
@@ -456,7 +456,7 @@ mouseLocation → HotCornerWatcher → HotCornerDetector → DailyNote → Notio
   </div>
 
   <div class="next-links">
-    <a href="/projects/activity-hub.html">Tick-Tock on Android →</a>
+    <a href="/projects/activity-hub.html">InSpect on Android →</a>
     <a href="/projects/nfc-explorer.html">NFC Explorer →</a>
     <a href="/projects/sketch-seed.html">Sketch Seed →</a>
     <a href="/">← back to index</a>

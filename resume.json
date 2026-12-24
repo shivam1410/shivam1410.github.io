@@ -68,7 +68,7 @@
   ],
   "projects": [
     {
-      "name": "Activity Hub",
+      "name": "InSpect for Android",
       "description": "Offline-first Android app that reconstructs a day from notifications, call logs, app usage, geofences and Health Connect, then answers questions about it using a language model running on the device.",
       "url": "https://shivam1410.github.io/projects/activity-hub.html",
       "keywords": ["React Native", "Expo", "SQLite", "Android", "Kotlin", "Gemini Nano"]
@@ -103,7 +103,7 @@
       "keywords": ["Kotlin", "Jetpack Compose", "Material 3", "DataStore", "Gemini Nano"]
     },
     {
-      "name": "Tick-Tock for Mac",
+      "name": "InSpect for Mac",
       "description": "macOS menu-bar app that records the meetings you actually attended onto your calendar by watching which application holds the microphone — never recording audio, and never requesting microphone permission. Its session engine is a pure value type whose purity is enforced by a build-graph dependency edge, so 437 tests covering mute toggles, back-to-back calls and clock skew run in about a second.",
       "url": "https://shivam1410.github.io/projects/tick-tock-mac.html",
       "keywords": ["Swift 6", "SwiftPM", "AppKit", "SwiftUI", "CoreAudio", "EventKit", "macOS"]

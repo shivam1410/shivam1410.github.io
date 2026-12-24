@@ -217,13 +217,13 @@ nightly cron job that commits static JSON.
       <div class="term-body">
 <pre class="code" id="projects-body">[
   {
-    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/activity-hub.html">Tick-Tock (Activity Hub)</a>"</span>,
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/activity-hub.html">InSpect for Android</a>"</span>,
     <span class="k">"status"</span>: <span class="s">"active · personal"</span>,
     <span class="k">"stack"</span>: [<span class="s">"React Native"</span>, <span class="s">"Expo"</span>, <span class="s">"SQLite"</span>, <span class="s">"Android native"</span>, <span class="s">"Gemini Nano"</span>],
     <span class="k">"desc"</span>: <span class="s">"An offline-first Android app that reconstructs my day from signals the phone already emits — notifications, call logs, app usage, geofences, Health Connect — and turns them into reviewable draft activities. <span class="md-bold">**No backend, no account**</span>: SQLite on the phone is the source of truth, and confirmed data mirrors out to the tools that already own it — notes to <span class="md-bold">Notion</span>, tasks to <span class="md-bold">Todoist</span>, time to <span class="md-bold">Toggl</span>, events to <span class="md-bold">Calendar</span>. Backup to Drive, to a local file, or straight to your next phone over a QR-paired channel. Ask it a question in plain English and a <span class="metric">language model running on the phone</span> plans a query, runs SQL locally, and answers in a sentence. <a class="proj-link" href="/projects/activity-hub.html">Read the write-up →</a>"</span>
   },
   {
-    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/tick-tock-mac.html">Tick-Tock for Mac</a>"</span>,
+    <span class="k">"name"</span>: <span class="s">"<a class="proj-link" href="/projects/tick-tock-mac.html">InSpect for Mac</a>"</span>,
     <span class="k">"status"</span>: <span class="s">"active · personal · v1.13.1"</span>,
     <span class="k">"stack"</span>: [<span class="s">"Swift 6"</span>, <span class="s">"SwiftPM"</span>, <span class="s">"AppKit"</span>, <span class="s">"SwiftUI"</span>, <span class="s">"CoreAudio"</span>, <span class="s">"EventKit"</span>, <span class="s">"Notion"</span>, <span class="s">"Toggl"</span>],
     <span class="k">"desc"</span>: <span class="s">"A macOS menu-bar app that writes the meetings you <span class="md-bold">**actually attended**</span> onto your calendar, by watching which app holds the microphone. <span class="md-bold">**It never records audio**</span> and never asks for microphone permission — detection reads a CoreAudio property, so there is no capture code to grant access to. The session engine is a pure value type whose purity is enforced by a single <code>Package.swift</code> dependency edge, which is why <span class="metric">1,044 tests</span> covering mute toggles, back-to-back calls and clock skew still run in <span class="metric">about a second</span> instead of requiring real meetings. Names a call from the Slack huddle window title, or from the calendar invite — but only when the match is confident, because no name beats a wrong name. Also logs time to <span class="md-bold">Toggl</span>, where the fix that mattered was refusing to collapse <span class="md-bold">**“deleted” and “couldn’t ask”**</span> into one answer, and holds the day’s <span class="md-bold">Notion</span> note behind a hot corner built by hand — macOS keeps that list to itself — with a pure state machine deciding when a resting cursor counts as a request. <a class="proj-link" href="/projects/tick-tock-mac.html">Read the write-up →</a>"</span>
@@ -285,11 +285,11 @@ nightly cron job that commits static JSON.
       <div class="term-body">
 <pre class="code" id="writing-body"><span class="k">## Here</span>
 
-<span class="k">- [x]</span> <a class="proj-link" href="/projects/activity-hub.html">Tick-Tock (Activity Hub) — reconstructing a day from the signals a phone already leaks</a>
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/activity-hub.html">InSpect for Android — reconstructing a day from the signals a phone already leaks</a>
       <span class="c">On-device LLM, notification forensics, geofence debouncing, and why</span>
       <span class="c">every inferred activity is a draft until a human says otherwise.</span>
 
-<span class="k">- [x]</span> <a class="proj-link" href="/projects/tick-tock-mac.html">Tick-Tock for Mac — recording the meetings you attended, without ever hearing one</a>
+<span class="k">- [x]</span> <a class="proj-link" href="/projects/tick-tock-mac.html">InSpect for Mac — recording the meetings you attended, without ever hearing one</a>
       <span class="c">Detecting meetings from a CoreAudio property instead of a microphone,</span>
       <span class="c">a purity guarantee enforced by the build graph, a hot corner macOS</span>
       <span class="c">will not share, and three ways a note-saving API can eat your writing.</span>
